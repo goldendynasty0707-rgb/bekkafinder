@@ -159,7 +159,8 @@ dt { color: var(--dim); }
 dd { margin: 0; overflow-wrap: anywhere; }
 .whole h3 { margin: 4px 0 6px; font-size: 14px; }
 .whole ul { list-style: none; margin: 0; padding: 0; max-width: 520px; }
-.whole li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-top: 1px solid var(--line); }
+.whole li > span:nth-child(2) { flex: 1; min-width: 0; }
+.whole li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); }
 .whole .this { font-weight: 700; }
 .prices h3 { margin: 4px 0 6px; font-size: 14px; }
 .prices { max-width: 520px; }
@@ -184,11 +185,86 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .prices summary { margin-top: 6px; color: var(--accent); font-size: 13px; cursor: pointer; }
 .nums { max-width: 420px; font-size: 13px; }
 .nums th, .nums td, .more-info .nums td { display: table-cell; padding: 4px 10px 4px 0; }
+/* Imagens dos itens: folhas do próprio jogo. */
+.ic { flex: none; display: inline-block; width: 24px; height: 24px; background-repeat: no-repeat; image-rendering: pixelated; }
+.ic.none { border: 1px dashed var(--field); border-radius: 5px; }
+.photo { display: block; width: 75px; height: 100px; background-repeat: no-repeat; }
+.photo.art { width: 120px; height: 160px; border-radius: 6px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
+/* Builder: coluna à esquerda em tela larga; nas outras, gaveta que abre pelo botão do topo. */
+.build { flex: 0 0 340px; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.bhead { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--line); background: var(--raised); }
+.bhead h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 700; outline: 0; overflow-wrap: anywhere; }
+.bhead button { height: 30px; padding: 0 10px; border: 1px solid var(--field); border-radius: 6px; background: var(--panel); font-size: 13px; font-weight: 600; }
+.bhead .x, .gear .x { flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--dim); font-size: 20px; line-height: 1; }
+.x:hover { color: var(--accent); }
+.bscroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--field) transparent; display: grid; align-content: start; gap: 12px; padding: 12px 14px; }
+.bscroll h3 { margin: 0 0 4px; font-size: 14px; }
+.bscroll ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 13px; overflow-wrap: anywhere; }
+.bscroll p { margin: 0; }
+.build input[type=number], .build select, #pick-q { height: 32px; min-width: 0; padding: 0 8px; border: 1px solid var(--field); border-radius: 7px; background: var(--bg); font-weight: 600; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.who label { min-width: 0; display: grid; gap: 2px; color: var(--dim); font-size: 12.5px; }
+.who select, .who input { width: 100%; color: var(--ink); font-size: 14px; }
+.full { grid-column: 1 / -1; }
+/* A ficha segue a janela Status do jogo: atributos à esquerda, resultado à direita. */
+.sheet { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+#b-stats { display: grid; gap: 4px; align-content: start; }
+.stat { display: grid; grid-template-columns: 32px 46px 28px 28px; align-items: center; gap: 4px; font-size: 13px; }
+.stat label { color: var(--dim); font-weight: 600; }
+.build .stat input { height: 28px; padding: 0 2px 0 6px; }
+.plus { color: var(--accent); font-weight: 600; text-align: right; }
+.stat b { text-align: right; }
+#b-status { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; font-size: 13px; }
+#b-status > div { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0; border-bottom: 1px solid var(--line); }
+#b-status dd { font-weight: 700; white-space: nowrap; }
+.under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13px; }
+.vip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.warnt { color: var(--old); font-size: 12.5px; }
+#b-gear { display: grid; }
+.gear { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); }
+.gear > .ic { margin-top: 7px; }
+.gtext { flex: 1; min-width: 0; display: grid; }
+.pickb { padding: 0; border: 0; background: none; text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+.pickb.empty { color: var(--accent); }
+.pickb:hover { text-decoration: underline; }
+.gear select { flex: none; height: 28px; margin-top: 5px; padding: 0 2px; }
+.gear .x { margin-top: 4px; }
+.cards { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.cardb { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; max-width: 100%; padding: 1px 8px 1px 4px; border: 1px solid var(--field); border-radius: 6px; background: var(--raised); font-size: 12.5px; text-align: left; }
+.cardb.empty { padding-left: 8px; border-style: dashed; background: none; color: var(--dim); }
+.cardb:hover { border-color: var(--accent); }
+.buy { padding: 8px 0; border-top: 1px solid var(--line); }
+.buy .at > div { display: grid; }
+.buy .seen { color: var(--dim); font-size: 12.5px; }
+.piece { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 13px; }
+.piece > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#shade { position: fixed; inset: 0; z-index: 4; background: rgb(0 0 0 / .6); }
+#pick { width: min(620px, calc(100vw - 20px)); max-height: min(720px, calc(100dvh - 24px)); padding: 0; overflow: hidden; }
+#pick[open] { display: flex; flex-direction: column; }
+#pick-q { flex: none; height: 40px; margin: 12px 14px 8px; color: var(--ink); font-size: 16px; }
+#pick-none { margin: 4px 14px 18px; }
+#pick-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.opt { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 9px 14px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; }
+.opt:hover:not(:disabled) { background: var(--raised); }
+.opt:focus-visible { outline-offset: -2px; }
+.opt:disabled { cursor: default; opacity: .6; }
+.otext { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere; }
+.oprice { flex: none; text-align: right; }
+.diff { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12.5px; font-weight: 700; }
+.up { color: #35b26b; } .down { color: #e0483b; }
+:root[data-theme="light"] .up { color: #1a7a43; } :root[data-theme="light"] .down { color: #b3261e; }
+
 .foot-list { display: flex; align-items: center; justify-content: space-between; min-height: 32px; color: var(--dim); font-size: 13.5px; }
 #more { height: 32px; padding: 0 14px; border: 1px solid var(--field); border-radius: 8px; background: var(--panel); color: var(--ink); font-weight: 600; }
 footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 10px 24px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px; }
 footer p { margin: 0; flex: 1 1 300px; }
 
+@media (min-width: 1500px) { .page { max-width: 1820px; } }
+@media (max-width: 1499px) {
+  .build { position: fixed; z-index: 5; inset: 0 auto 0 0; width: min(380px, 100vw); border-width: 0 1px 0 0; border-radius: 0; }
+}
 @media (max-width: 1439px) {
   .bar { gap: 6px; }
   .chip { gap: 4px; padding-left: 6px; padding-right: 5px; }
@@ -227,6 +303,10 @@ footer p { margin: 0; flex: 1 1 300px; }
 @media (max-width: 700px) {
   .top { padding: 10px 14px; gap: 8px; }
   .prefs { margin-left: auto; }
+  .tool { height: 34px; margin-left: auto; }
+  .build { width: 100vw; border: 0; }
+  .build input[type=number], .build select { font-size: 16px; }
+  .whole li { align-items: center; }
   #fresh { order: 2; margin: 0; flex: 1 0 100%; font-size: 12.5px; }
   .page { padding: 10px 14px; }
   .wide { height: 60px; }

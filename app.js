@@ -227,7 +227,7 @@ function wholeShop(r) {
   box.append(el('h3', '', T[lang].whole));
   r.s.rows.forEach(x => {
     const li = el('li', x === r ? 'this' : '');
-    li.append(el('span', '', x.label + (x.i.qty > 1 ? ' ×' + num(x.i.qty) : '')), zeny(x.i.price));
+    li.append(icon(x.i.id), el('span', '', x.label + (x.i.qty > 1 ? ' ×' + num(x.i.qty) : '')), zeny(x.i.price));
     u.append(li);
   });
   box.append(u);
@@ -236,7 +236,8 @@ function wholeShop(r) {
 }
 
 function details(r, inShop) {
-  const L = T[lang], b = el('div', 'body'), extra = r.i.extra || [];
+  const L = T[lang], b = el('div', 'body'), extra = r.i.extra || [], big = photo(r.i.id);
+  if (big) { big.setAttribute('role', 'img'); big.setAttribute('aria-label', r.i.name); b.append(big); }
   if (r.info.e.length || extra.length) {
     const u = el('ul', 'effects');
     extra.forEach(t => u.append(el('li', 'extra', t)));
@@ -258,6 +259,9 @@ function details(r, inShop) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     const p = el('div');
+    const u = buildButton(r);
+    p.className = 'links';
+    if (u) p.append(u);
     p.append(a);
     b.append(p);
   } else b.append(el('div', 'where', L.unknown));
@@ -271,7 +275,7 @@ function row(r, inShop, match) {
   head.scope = 'row';
   b.type = 'button';
   th.append(b);
-  box.append(star(r.label), th);
+  box.append(star(r.label), icon(r.i.id), th);
   head.append(box);
   if (r.type) th.append(el('span', 'sub', game(r.type)));
   const a = $('attr').value;
@@ -682,7 +686,7 @@ document.querySelectorAll('[data-view]').forEach(b => {
 let sortBefore = 'cheap';
 $('filters').onclick = () => $('filters').setAttribute('aria-expanded', String($('bar').classList.toggle('open')));
 $('more').onclick = () => { shown += PAGE; render(); };
-$('lang').onchange = () => { lang = $('lang').value; save1('lang', lang); labels(); render(); };
+$('lang').onchange = () => { lang = $('lang').value; save1('lang', lang); labels(); render(); if (window.refreshBuild) refreshBuild(); };
 $('theme').onclick = () => {
   theme = theme === 'dark' ? 'light' : 'dark';
   save1('theme', theme);
@@ -696,6 +700,6 @@ $('theme').onclick = () => {
 }
 labels();
 render();
-load().then(() => { asked = true; labels(); fromAddress(); labels(); render(); });
-setInterval(async () => { if (!document.hidden && await load()) { labels(); render(); } }, EVERY);
+load().then(() => { asked = true; labels(); fromAddress(); labels(); render(); if (window.refreshBuild) refreshBuild(); });
+setInterval(async () => { if (!document.hidden && await load()) { labels(); render(); if (window.refreshBuild) refreshBuild(); } }, EVERY);
 setInterval(() => { if (loaded) { fresh(); document.querySelectorAll('.seen').forEach(x => x.dispatchEvent(new Event('tick'))); } }, 30000);

@@ -2,6 +2,12 @@
 // Todos os textos do site. Nomes de item, efeitos e placas de loja vêm do jogo e ficam como o jogo mostra.
 const T = {
   pt: {
+    bTitle: 'Builder', bReset: 'Limpar', bLevel: 'Nível', bJob: 'Nível de classe', bVip: 'VIP ativo', bLeft: n => 'Pontos livres: ' + n, bOver: n => n + ' pontos a mais do que o nível dá',
+    bParts: { upper: 'Cabeça (topo)', middle: 'Cabeça (meio)', lower: 'Cabeça (baixo)', weapon: 'Arma', left: 'Escudo', armor: 'Armadura', garment: 'Capa', shoes: 'Sapatos', acc1: 'Acessório 1', acc2: 'Acessório 2', arrow: 'Flecha' },
+    bEmpty: 'Escolher item', bCard: 'Colocar carta', bRefine: 'Refino', bRemove: n => 'Tirar ' + n, bTakeOff: 'Tirar', bTaken: n => 'Ocupado por ' + n, bNeeds: n => 'Exige nível ' + n + ': não entra na conta', bNotClass: 'Esta classe não usa', bSlots: n => 'Até ' + n + (n === 1 ? ' slot' : ' slots') + ': confira no jogo',
+    bEffects: 'Outros efeitos', bOpen: 'Ficou fora da conta', bCost: 'Custo da build:', bGone: 'Sem oferta agora:', bRefNote: 'O preço é o do refino anunciado. Subir o refino aqui é simulação.', bWeight: 'Peso', bArrow: 'Flecha', bShops: n => n + (n === '1' ? ' loja' : ' lojas'),
+    bNone: 'Nenhuma loja vende agora um item para este lugar que esta classe use.', bUse: 'Usar no Builder', bUsed: 'Está no Builder', bNoRoom: 'Falta equipamento com slot livre',
+    bNote: 'Valores da janela Status do jogo, com nível, atributos, bônus de classe e equipamento. Habilidades passivas, buffs e comida ficam de fora. A ASPD final não aparece porque a fórmula deste servidor ainda não foi confirmada.',
     locale: 'pt-BR', search: 'Buscar item, atributo ou loja', go: 'Buscar', language: 'Idioma', viewBy: 'Ver por',
     type: 'Tipo', max: 'Até', refine: 'Refino ≥', slots: 'Slots ≥', age: 'Vista em', sort: 'Ordenar', more: 'Mostrar mais', all: 'Todos',
     cheap: 'Menor preço', dear: 'Maior preço', recent: 'Mais recentes', name: 'Nome', h: n => n + ' h',
@@ -30,6 +36,12 @@ const T = {
     foot: 'Projeto de fã, sem ligação com a Maxion ou a Gravity. Preços de quando a loja foi vista; posição aproximada.'
   },
   en: {
+    bTitle: 'Builder', bReset: 'Clear', bLevel: 'Level', bJob: 'Job level', bVip: 'VIP active', bLeft: n => 'Points left: ' + n, bOver: n => n + ' points more than the level gives',
+    bParts: { upper: 'Head (upper)', middle: 'Head (middle)', lower: 'Head (lower)', weapon: 'Weapon', left: 'Shield', armor: 'Armor', garment: 'Garment', shoes: 'Shoes', acc1: 'Accessory 1', acc2: 'Accessory 2', arrow: 'Arrow' },
+    bEmpty: 'Choose item', bCard: 'Add card', bRefine: 'Refine', bRemove: n => 'Remove ' + n, bTakeOff: 'Remove', bTaken: n => 'Taken by ' + n, bNeeds: n => 'Needs level ' + n + ': not counted', bNotClass: 'This class cannot use it', bSlots: n => 'Up to ' + n + (n === 1 ? ' slot' : ' slots') + ': check in game',
+    bEffects: 'Other effects', bOpen: 'Not counted', bCost: 'Build cost:', bGone: 'Not on sale now:', bRefNote: 'Prices are for the refine on offer. Raising it here is a simulation.', bWeight: 'Weight', bArrow: 'Arrow', bShops: n => n + (n === '1' ? ' shop' : ' shops'),
+    bNone: 'No shop is selling an item for this place that this class can use.', bUse: 'Use in Builder', bUsed: 'In the Builder', bNoRoom: 'No gear with a free slot',
+    bNote: 'Values from the in-game Status window, using level, stats, job bonus and gear. Passive skills, buffs and food are left out. Final ASPD is not shown because this server’s formula is not confirmed yet.',
     locale: 'en-US', search: 'Search item, attribute or shop', go: 'Search', language: 'Language', viewBy: 'View by',
     type: 'Type', max: 'Up to', refine: 'Refine ≥', slots: 'Slots ≥', age: 'Seen within', sort: 'Sort', more: 'Show more', all: 'All',
     cheap: 'Lowest price', dear: 'Highest price', recent: 'Most recent', name: 'Name', h: n => n + ' h',
@@ -57,6 +69,12 @@ const T = {
     foot: 'Fan project, not affiliated with Maxion or Gravity. Prices are from when the shop was seen; positions are approximate.'
   },
   th: {
+    bTitle: 'Builder', bReset: 'ล้าง', bLevel: 'เลเวล', bJob: 'เลเวลอาชีพ', bVip: 'เปิด VIP', bLeft: n => 'แต้มเหลือ: ' + n, bOver: n => 'ใช้แต้มเกินเลเวล ' + n + ' แต้ม',
+    bParts: { upper: 'หัว (บน)', middle: 'หัว (กลาง)', lower: 'หัว (ล่าง)', weapon: 'อาวุธ', left: 'โล่', armor: 'ชุดเกราะ', garment: 'ผ้าคลุม', shoes: 'รองเท้า', acc1: 'เครื่องประดับ 1', acc2: 'เครื่องประดับ 2', arrow: 'ลูกธนู' },
+    bEmpty: 'เลือกไอเทม', bCard: 'ใส่การ์ด', bRefine: 'ตีบวก', bRemove: n => 'ถอด ' + n, bTakeOff: 'ถอด', bTaken: n => 'ถูกใช้โดย ' + n, bNeeds: n => 'ต้องเลเวล ' + n + ': ไม่นำมาคำนวณ', bNotClass: 'อาชีพนี้ใช้ไม่ได้', bSlots: n => 'สูงสุด ' + n + ' ช่อง: ตรวจสอบในเกม',
+    bEffects: 'เอฟเฟกต์อื่น ๆ', bOpen: 'ไม่ได้นำมาคำนวณ', bCost: 'ราคารวม:', bGone: 'ตอนนี้ไม่มีขาย:', bRefNote: 'ราคาเป็นของระดับตีบวกที่ขายอยู่ การเพิ่มตีบวกที่นี่เป็นการจำลอง', bWeight: 'น้ำหนัก', bArrow: 'ลูกธนู', bShops: n => n + ' ร้าน',
+    bNone: 'ตอนนี้ไม่มีร้านไหนขายไอเทมสำหรับช่องนี้ที่อาชีพนี้ใช้ได้', bUse: 'ใช้ใน Builder', bUsed: 'อยู่ใน Builder แล้ว', bNoRoom: 'ไม่มีอุปกรณ์ที่มีช่องว่าง',
+    bNote: 'ค่าตามหน้าต่าง Status ในเกม คิดจากเลเวล ค่าสถานะ โบนัสอาชีพ และอุปกรณ์ ไม่รวมสกิลติดตัว บัฟ และอาหาร ยังไม่แสดง ASPD สุดท้ายเพราะยังไม่ได้ยืนยันสูตรของเซิร์ฟเวอร์นี้',
     locale: 'th-TH', search: 'ค้นหาไอเทม คุณสมบัติ หรือร้านค้า', go: 'ค้นหา', language: 'ภาษา', viewBy: 'แสดงแบบ',
     type: 'ประเภท', max: 'ไม่เกิน', refine: 'ตีบวก ≥', slots: 'ช่องการ์ด ≥', age: 'พบภายใน', sort: 'เรียงตาม', more: 'แสดงเพิ่มเติม', all: 'ทั้งหมด',
     cheap: 'ราคาต่ำสุด', dear: 'ราคาสูงสุด', recent: 'ล่าสุด', name: 'ชื่อ', h: n => n + ' ชม.',
@@ -83,6 +101,12 @@ const T = {
     foot: 'โปรเจกต์โดยแฟนเกม ไม่มีส่วนเกี่ยวข้องกับ Maxion หรือ Gravity ราคาเป็นข้อมูล ณ เวลาที่พบร้าน ตำแหน่งเป็นค่าโดยประมาณ'
   },
   fil: {
+    bTitle: 'Builder', bReset: 'I-clear', bLevel: 'Level', bJob: 'Job level', bVip: 'Aktibo ang VIP', bLeft: n => 'Natitirang puntos: ' + n, bOver: n => 'Sobra ng ' + n + ' puntos sa level',
+    bParts: { upper: 'Ulo (itaas)', middle: 'Ulo (gitna)', lower: 'Ulo (ibaba)', weapon: 'Sandata', left: 'Kalasag', armor: 'Armor', garment: 'Balabal', shoes: 'Sapatos', acc1: 'Aksesorya 1', acc2: 'Aksesorya 2', arrow: 'Palaso' },
+    bEmpty: 'Pumili ng item', bCard: 'Maglagay ng card', bRefine: 'Refine', bRemove: n => 'Alisin ang ' + n, bTakeOff: 'Alisin', bTaken: n => 'Gamit ng ' + n, bNeeds: n => 'Kailangan ng level ' + n + ': hindi kasama', bNotClass: 'Hindi ito magagamit ng class', bSlots: n => 'Hanggang ' + n + ' slot: tingnan sa laro',
+    bEffects: 'Iba pang epekto', bOpen: 'Hindi kasama sa bilang', bCost: 'Halaga ng build:', bGone: 'Walang nagbebenta ngayon:', bRefNote: 'Ang presyo ay para sa refine na ibinebenta. Simulasyon lang ang pagtaas nito rito.', bWeight: 'Bigat', bArrow: 'Palaso', bShops: n => n + ' tindahan',
+    bNone: 'Walang tindahang nagbebenta ngayon ng item para rito na magagamit ng class na ito.', bUse: 'Gamitin sa Builder', bUsed: 'Nasa Builder na', bNoRoom: 'Walang gamit na may bakanteng slot',
+    bNote: 'Mga halaga sa Status window ng laro, mula sa level, stats, job bonus at gamit. Hindi kasama ang passive skill, buff at pagkain. Hindi ipinapakita ang huling ASPD dahil hindi pa kumpirmado ang formula ng server na ito.',
     locale: 'fil-PH', search: 'Maghanap ng item, katangian o tindahan', go: 'Hanapin', language: 'Wika', viewBy: 'Tingnan ayon sa',
     type: 'Uri', max: 'Hanggang', refine: 'Refine ≥', slots: 'Slot ≥', age: 'Nakita sa loob ng', sort: 'Ayusin', more: 'Magpakita pa', all: 'Lahat',
     cheap: 'Pinakamura', dear: 'Pinakamahal', recent: 'Pinakabago', name: 'Pangalan', h: n => n + ' oras',
