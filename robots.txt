@@ -1,0 +1,7 @@
+# Só os buscadores que trazem jogadores; o resto fica de fora.
+User-agent: Googlebot
+User-agent: Bingbot
+Allow: /
+
+User-agent: *
+Disallow: /
