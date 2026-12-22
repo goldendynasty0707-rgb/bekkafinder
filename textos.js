@@ -16,7 +16,7 @@ const T = {
     cards: 'Cartas encaixadas', slotsLabel: 'Slots', unread: 'não conferidos', copy: c => 'Copiar ' + c, copied: 'Copiado', db: 'Ver no Divine Pride',
     affix: 'Carta no nome', unknown: 'Item fora da base: o nome foi copiado da loja como apareceu.',
     dark: 'Escuro', light: 'Claro', toDark: 'Mudar para o modo escuro', toLight: 'Mudar para o modo claro',
-    ad: 'Anúncio', adHere: 'Anuncie aqui', promo: 'Sua loja no topo desta lista', advertise: 'Anunciar', contact: 'Contato',
+    ad: 'Anúncio', adHere: 'Anuncie aqui', advertise: 'Anunciar', contact: 'Contato',
     foot: 'Projeto de fã, sem ligação com a Maxion ou a Gravity. Preços de quando a loja foi vista; posição aproximada.'
   },
   en: {
@@ -34,7 +34,7 @@ const T = {
     cards: 'Cards inserted', slotsLabel: 'Slots', unread: 'not checked', copy: c => 'Copy ' + c, copied: 'Copied', db: 'View on Divine Pride',
     affix: 'Card in name', unknown: 'Not in the item database: name copied from the shop as shown.',
     dark: 'Dark', light: 'Light', toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
-    ad: 'Ad', adHere: 'Advertise here', promo: 'Your shop at the top of this list', advertise: 'Advertise', contact: 'Contact',
+    ad: 'Ad', adHere: 'Advertise here', advertise: 'Advertise', contact: 'Contact',
     foot: 'Fan project, not affiliated with Maxion or Gravity. Prices are from when the shop was seen; positions are approximate.'
   },
   th: {
@@ -51,7 +51,7 @@ const T = {
     cards: 'การ์ดที่ใส่อยู่', slotsLabel: 'ช่องการ์ด', unread: 'ยังไม่ได้ตรวจสอบ', copy: c => 'คัดลอก ' + c, copied: 'คัดลอกแล้ว', db: 'ดูใน Divine Pride',
     affix: 'การ์ดในชื่อไอเทม', unknown: 'ไม่พบไอเทมนี้ในฐานข้อมูล แสดงชื่อตามที่เห็นในร้าน',
     dark: 'มืด', light: 'สว่าง', toDark: 'เปลี่ยนเป็นโหมดมืด', toLight: 'เปลี่ยนเป็นโหมดสว่าง',
-    ad: 'โฆษณา', adHere: 'ลงโฆษณาที่นี่', promo: 'ร้านของคุณบนสุดของรายการนี้', advertise: 'ลงโฆษณา', contact: 'ติดต่อ',
+    ad: 'โฆษณา', adHere: 'ลงโฆษณาที่นี่', advertise: 'ลงโฆษณา', contact: 'ติดต่อ',
     foot: 'โปรเจกต์โดยแฟนเกม ไม่มีส่วนเกี่ยวข้องกับ Maxion หรือ Gravity ราคาเป็นข้อมูล ณ เวลาที่พบร้าน ตำแหน่งเป็นค่าโดยประมาณ'
   },
   fil: {
@@ -68,7 +68,7 @@ const T = {
     cards: 'Mga nakakabit na card', slotsLabel: 'Slot', unread: 'hindi pa nasuri', copy: c => 'Kopyahin ang ' + c, copied: 'Nakopya', db: 'Tingnan sa Divine Pride',
     affix: 'Card sa pangalan', unknown: 'Wala sa database ang item: kinopya ang pangalan ayon sa nakita sa tindahan.',
     dark: 'Madilim', light: 'Maliwanag', toDark: 'Lumipat sa dark mode', toLight: 'Lumipat sa light mode',
-    ad: 'Patalastas', adHere: 'Mag-advertise dito', promo: 'Ang tindahan mo sa tuktok ng listahang ito', advertise: 'Mag-advertise', contact: 'Makipag-ugnayan',
+    ad: 'Patalastas', adHere: 'Mag-advertise dito', advertise: 'Mag-advertise', contact: 'Makipag-ugnayan',
     foot: 'Proyekto ng fan, walang kaugnayan sa Maxion o Gravity. Ang presyo ay mula nang makita ang tindahan; tinatayang posisyon lamang.'
   }
 };
