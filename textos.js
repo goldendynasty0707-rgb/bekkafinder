@@ -25,6 +25,7 @@ const T = {
     trust: 'Nível de confiança', levels: ['Muito alto', 'Alto', 'Médio', 'Baixo', 'Muito baixo'],
     donate: 'Doar', donateFoot: 'Ajude com uma doação', donateTitle: 'Ajude o Bekka Finder', donateText: 'O Bekka Finder é gratuito. Se ele ajuda você, uma doação de qualquer valor ajuda a manter o site no ar.',
     wallet: 'Carteira Ronin', walletCopy: 'Copiar carteira', donateWarn: 'Envie somente pela rede Ronin e confira o endereço antes de confirmar. Transferências não podem ser desfeitas.', close: 'Fechar',
+    sponsorTag: 'Anúncio · indicação', sponsorPitch: 'Jogue com menos lag', sponsorRest: 'e ping mais estável', sponsorCta: 'Conhecer',
     ad: 'Anúncio', adHere: 'Anuncie aqui', advertise: 'Anunciar', contact: 'Contato',
     foot: 'Projeto de fã, sem ligação com a Maxion ou a Gravity. Preços de quando a loja foi vista; posição aproximada.'
   },
@@ -51,6 +52,7 @@ const T = {
     trust: 'Confidence level', levels: ['Very high', 'High', 'Medium', 'Low', 'Very low'],
     donate: 'Donate', donateFoot: 'Help with a donation', donateTitle: 'Support Bekka Finder', donateText: 'Bekka Finder is free. If it helps you, a donation of any amount helps keep the site running.',
     wallet: 'Ronin wallet', walletCopy: 'Copy wallet', donateWarn: 'Send only on the Ronin network and check the address before confirming. Transfers cannot be undone.', close: 'Close',
+    sponsorTag: 'Ad · referral link', sponsorPitch: 'Play with less lag', sponsorRest: 'and a steadier ping', sponsorCta: 'Learn more',
     ad: 'Ad', adHere: 'Advertise here', advertise: 'Advertise', contact: 'Contact',
     foot: 'Fan project, not affiliated with Maxion or Gravity. Prices are from when the shop was seen; positions are approximate.'
   },
@@ -76,6 +78,7 @@ const T = {
     trust: 'ระดับความเชื่อมั่น', levels: ['สูงมาก', 'สูง', 'ปานกลาง', 'ต่ำ', 'ต่ำมาก'],
     donate: 'บริจาค', donateFoot: 'ช่วยสนับสนุนด้วยการบริจาค', donateTitle: 'สนับสนุน Bekka Finder', donateText: 'Bekka Finder ใช้งานได้ฟรี หากเว็บนี้มีประโยชน์กับคุณ การบริจาคไม่ว่าจำนวนเท่าใดก็ช่วยให้เว็บเปิดให้บริการต่อไปได้',
     wallet: 'กระเป๋าเงิน Ronin', walletCopy: 'คัดลอกที่อยู่กระเป๋า', donateWarn: 'ส่งผ่านเครือข่าย Ronin เท่านั้น และตรวจสอบที่อยู่ก่อนยืนยัน การโอนไม่สามารถยกเลิกได้', close: 'ปิด',
+    sponsorTag: 'โฆษณา · ลิงก์แนะนำ', sponsorPitch: 'เล่นเกมแลคน้อยลง', sponsorRest: 'ปิงนิ่งขึ้น', sponsorCta: 'ดูเพิ่มเติม',
     ad: 'โฆษณา', adHere: 'ลงโฆษณาที่นี่', advertise: 'ลงโฆษณา', contact: 'ติดต่อ',
     foot: 'โปรเจกต์โดยแฟนเกม ไม่มีส่วนเกี่ยวข้องกับ Maxion หรือ Gravity ราคาเป็นข้อมูล ณ เวลาที่พบร้าน ตำแหน่งเป็นค่าโดยประมาณ'
   },
@@ -101,6 +104,7 @@ const T = {
     trust: 'Antas ng kumpiyansa', levels: ['Napakataas', 'Mataas', 'Katamtaman', 'Mababa', 'Napakababa'],
     donate: 'Mag-donate', donateFoot: 'Tumulong sa pamamagitan ng donasyon', donateTitle: 'Suportahan ang Bekka Finder', donateText: 'Libre ang Bekka Finder. Kung nakakatulong ito sa iyo, ang anumang halaga ng donasyon ay tumutulong para manatiling bukas ang site.',
     wallet: 'Ronin wallet', walletCopy: 'Kopyahin ang wallet', donateWarn: 'Ipadala lamang sa Ronin network at suriin ang address bago kumpirmahin. Hindi na mababawi ang mga transfer.', close: 'Isara',
+    sponsorTag: 'Patalastas · referral link', sponsorPitch: 'Maglaro nang mas kaunti ang lag', sponsorRest: 'at mas matatag ang ping', sponsorCta: 'Alamin',
     ad: 'Patalastas', adHere: 'Mag-advertise dito', advertise: 'Mag-advertise', contact: 'Makipag-ugnayan',
     foot: 'Proyekto ng fan, walang kaugnayan sa Maxion o Gravity. Ang presyo ay mula nang makita ang tindahan; tinatayang posisyon lamang.'
   }
