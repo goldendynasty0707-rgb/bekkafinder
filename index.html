@@ -40,13 +40,19 @@
   <main>
     <aside class="ad wide" data-ad="728 × 90"></aside>
     <div class="bar" id="bar">
-      <h1 id="count" role="status"></h1>
-      <label class="chip pick last"><span data-t="sort"></span><select id="sort"></select></label>
+      <div class="line">
+        <h1 id="count" role="status"></h1>
+        <button id="favs" class="act" type="button" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1L12 16.9 6.5 19.9l1.2-6.1L3.2 9.6l6.1-.8z"/></svg><span class="word" data-t="favs"></span><b id="favn"></b></button>
+        <button id="share" class="act" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1.2-1.2"/></svg><span class="word" data-t="share"></span></button>
+        <button id="filters" type="button" aria-expanded="false" aria-controls="bar" data-t="filters"></button>
+        <label class="chip pick"><span data-t="sort"></span><select id="sort"></select></label>
+      </div>
       <div class="views" role="group" data-a="viewBy">
         <button type="button" data-view="shops" data-t="byShop"></button>
         <button type="button" data-view="items" data-t="byItem"></button>
+        <button type="button" data-view="deals"><span data-t="deals"></span> <b id="dealn"></b></button>
       </div>
-      <button id="filters" type="button" aria-expanded="false" aria-controls="bar" data-t="filters"></button>
+      <div class="chip pick" id="job"><label><span data-t="cls"></span><select id="cls"></select></label><label><span class="sr" data-t="fit"></span><select id="fit"></select></label></div>
       <label class="chip pick"><span data-t="type"></span><select id="type"></select></label>
       <div class="chip pick" id="attrs"><label><span data-t="attr"></span><select id="attr"></select></label><label><span class="sr" data-t="minAttr"></span>≥ <input id="min" type="number" min="0" max="99999" data-p="atLeast"></label></div>
       <label class="chip"><span data-t="max"></span><input id="max" inputmode="text" autocomplete="off" placeholder="1.5m" size="6"><span class="z">z</span></label>
@@ -55,6 +61,7 @@
       <label class="chip pick"><span data-t="age"></span><select id="age"></select></label>
     </div>
     <div id="scroll">
+    <p id="note" hidden></p>
     <div id="list"></div>
     <div class="foot-list"><span id="range"></span><button id="more" type="button" data-t="more" hidden></button></div>
     <p class="foot-in" data-t="foot"></p>
@@ -72,6 +79,7 @@
   <a data-contact data-t="contact" hidden></a>
 </footer>
 <script src="textos.js"></script>
+<script src="classes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

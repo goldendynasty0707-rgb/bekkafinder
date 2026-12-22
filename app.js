@@ -3,6 +3,7 @@
 // Endereço que recebe anunciantes e contatos (https://... ou mailto:...). Vazio = os links ficam escondidos.
 const CONTACT = '';
 
+const SVG = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const PAGE = 100;
 // Onde ficam os dados publicados. O site aberto direto do PC lê o arquivo ao lado.
@@ -20,9 +21,13 @@ const guess = () => {
 };
 let lang = LANGS[load1('lang')] ? load1('lang') : guess();
 let theme = load1('theme') === 'light' ? 'light' : 'dark';
-let view = load1('view') === 'items' ? 'items' : 'shops';
+const VIEWS = ['shops', 'items', 'deals'];
+let view = VIEWS.includes(load1('view')) ? load1('view') : 'shops';
 let rows = [], items = {}, updated = 0, shown = PAGE, loaded = false, asked = false, rev = '';
-const open = new Set();
+const open = new Set(), wide = new Set();
+// Favoritos ficam só no navegador de cada pessoa, pelo nome do item como aparece na lista.
+let favs = new Set(), onlyFavs = false;
+try { favs = new Set(JSON.parse(load1('favs') || '[]').filter(x => typeof x === 'string').slice(0, 500)); } catch (e) { /* começa vazio */ }
 document.documentElement.dataset.theme = theme;
 
 const el = (tag, cls, text) => {
@@ -91,11 +96,34 @@ function ingest(d) {
       const type = (info.a.find(a => a[0] === 'Type') || [])[1] || '';
       const label = (i.refine ? '+' + i.refine + ' ' : '') + (i.affix ? i.affix + ' ' : '') + i.name + (i.slots > 0 ? ' [' + i.slots + ']' : '');
       const local = has(GAME, type) ? GAME[type].join(' ') : '';
-      return { s, i, info, type, label, at: attributes([...info.e, ...(i.extra || [])]), hay: fold([label, s.sign || '', local, ...(i.extra || []), ...info.a.map(a => a.join(' ')), ...info.e].join(' ')), key: fold(label), id: [s.k, label, i.price, i.qty].join('|') };
+      return { s, i, info, type, label, ...classInfo(i.name, type, info.a), at: attributes([...info.e, ...(i.extra || [])]), hay: fold([label, s.sign || '', local, ...(i.extra || []), ...info.a.map(a => a.join(' ')), ...info.e].join(' ')), key: fold(label), id: [s.k, label, i.price, i.qty].join('|') };
     });
     rows.push(...s.rows);
   }
+  prices();
 }
+
+// Oferta: bem abaixo do preço comum (o do meio entre as lojas) de um item que várias lojas vendem, e que valha a caminhada.
+const DEAL = { shops: 3, off: 0.25, save: 20000 };
+function prices() {
+  const by = new Map();
+  for (const r of rows) {
+    if (!by.has(r.label)) by.set(r.label, new Map());
+    const m = by.get(r.label);
+    m.set(r.s, Math.min(m.has(r.s) ? m.get(r.s) : Infinity, r.i.price)); // cada loja conta uma vez
+  }
+  for (const [k, m] of by) {
+    const p = [...m.values()].sort((a, b) => a - b), n = p.length;
+    by.set(k, { n, low: p[0], mid: Math.floor((p[(n - 1) >> 1] + p[n >> 1]) / 2) });
+  }
+  for (const r of rows) {
+    r.now = by.get(r.label);
+    const cut = 1 - r.i.price / r.now.mid;
+    r.off = r.now.n >= DEAL.shops && cut >= DEAL.off && (r.now.mid - r.i.price) * r.i.qty >= DEAL.save ? cut : 0;
+  }
+}
+const className = c => T[lang].classes[c] || c;
+const percent = x => '−' + num(Math.round(x * 100)) + '%';
 
 function fill(sel, opts) {
   const v = sel.value;
@@ -127,13 +155,21 @@ function labels() {
   $('theme').textContent = theme === 'dark' ? L.light : L.dark;
   $('theme').setAttribute('aria-label', theme === 'dark' ? L.toLight : L.toDark);
   fill($('type'), [['', L.all], ...[...new Set(rows.map(r => r.type).filter(Boolean))].map(t => [t, game(t)]).sort((a, b) => a[1].localeCompare(b[1], L.locale))]);
+  fill($('cls'), [['', L.all], ...Object.keys(CLASSES).map(c => [c, className(c)]).sort((a, b) => a[1].localeCompare(b[1], L.locale))]);
+  fill($('fit'), [['best', L.fitBest], ['can', L.fitCan]]);
+  $('fit').disabled = !$('cls').value;
   const used = new Set(rows.flatMap(r => Object.keys(r.at)));
   fill($('attr'), [['', L.all], ...[...ATTRS.flatMap(([k]) => [k, k + ' %']), 'aspd', 'cast'].filter(k => used.has(k) || k === $('attr').value).map(k => [k, attrName(k)])]);
   const first = !$('age').options.length;
   fill($('age'), [1, 6, 24, 48].map(n => [String(n), L.h(n)]));
   if (first) $('age').value = '24';
-  fill($('sort'), [['cheap', L.cheap], ['dear', L.dear], ['recent', L.recent], ['name', L.name], ['attr', L.best]]);
+  fill($('sort'), [...(view === 'deals' ? [['off', L.off]] : []), ...($('cls').value ? [['part', L.byPart]] : []), ['cheap', L.cheap], ['dear', L.dear], ['recent', L.recent], ['name', L.name], ['attr', L.best]]);
   $('min').disabled = !$('attr').value;
+  $('share').title = L.shareHint;
+  $('share').setAttribute('aria-label', L.shareHint);
+  $('favs').setAttribute('aria-label', L.favs + ' ' + num(favs.size));
+  $('favs').setAttribute('aria-pressed', String(onlyFavs));
+  $('favn').textContent = favs.size ? num(favs.size) : '';
   ads();
 }
 
@@ -187,7 +223,9 @@ function details(r, inShop) {
   r.info.a.forEach(a => add(game(a[0]), game(a[1])));
   if (r.i.cards) add(L.cards, String(r.i.cards));
   if (r.i.slots < 0) add(L.slotsLabel, L.unread);
+  if (r.best.length) add(L.bestFor, r.best.map(className).join(', '));
   if (dl.children.length) b.append(dl);
+  b.append(priceBox(r));
   if (r.i.id) {
     const a = el('a', '', L.db);
     a.href = 'https://landverse.divine-pride.net/database/item/' + r.i.id;
@@ -203,17 +241,25 @@ function details(r, inShop) {
 
 /** Linha do item e, quando aberta, a linha com os atributos logo abaixo. */
 function row(r, inShop, match) {
-  const L = T[lang], tr = el('tr', match ? 'r match' : 'r'), th = el('th'), b = el('button', 'open', r.label), out = [tr];
-  th.scope = 'row';
+  const L = T[lang], tr = el('tr', match ? 'r match' : 'r'), head = el('th'), box = el('div', 'name'), th = el('div'), b = el('button', 'open', r.label), out = [tr];
+  head.scope = 'row';
   b.type = 'button';
   th.append(b);
+  box.append(star(r.label), th);
+  head.append(box);
   if (r.type) th.append(el('span', 'sub', game(r.type)));
   const a = $('attr').value;
   if (match && a && r.at[a]) (r.type ? th.lastChild : th).append(el('span', 'hit', attrName(a).replace(/ ?−?%$/, '') + ' ' + (a === 'cast' ? '−' : '+') + num(r.at[a]) + (/%$/.test(attrName(a)) ? '%' : '')));
+  if (match && $('cls').value && $('fit').value === 'can' && r.best.includes($('cls').value)) (r.type ? th.lastChild : th).append(el('span', 'hit', L.picked));
   const price = el('td', 'num c-price'), qty = el('td', 'num c-qty' + (r.i.qty > 1 ? '' : ' one'), num(r.i.qty));
   price.append(zeny(r.i.price));
+  if (!inShop && r.off) {
+    const o = el('span', 'sub');
+    o.append(el('b', 'off', percent(r.off)), ' ' + L.usual + ' ' + num(r.now.mid));
+    price.append(o);
+  }
   qty.dataset.label = L.qty;
-  tr.append(th, price, qty);
+  tr.append(head, price, qty);
   if (!inShop) {
     const at = el('td', 'c-place'), box = el('div', 'at'), text = el('div'), when = el('span', 'sub');
     const name = shopName(r.s);
@@ -244,6 +290,35 @@ function row(r, inShop, match) {
   return out;
 }
 
+/** Título de cada parte do equipamento, quando a lista está nessa ordem. */
+function heading(part) {
+  const tr = el('tr', 'part'), h = el('th', '', part === 'Weapon' ? T[lang].weapons : game(part));
+  h.colSpan = 4;
+  h.scope = 'colgroup';
+  tr.append(h);
+  return tr;
+}
+
+/** Botão que mostra as outras ofertas do mesmo item, da mais barata para a mais cara. */
+function others(g, tr, mark) {
+  const b = el('button', 'others'), label = g[0].label;
+  let rest = null;
+  b.type = 'button';
+  const set = on => {
+    if (on) wide.add(label); else wide.delete(label);
+    b.setAttribute('aria-expanded', String(on));
+    b.textContent = on ? T[lang].lessOffers : T[lang].moreOffers(num(g.length - 1));
+    if (on && !rest) {
+      rest = g.slice(1).flatMap(r => row(r, false, mark(r)));
+      const last = tr[0].nextElementSibling && tr[0].nextElementSibling.classList.contains('more-info') ? tr[0].nextElementSibling : tr[0];
+      if (tr[0].parentNode) last.after(...rest); else tr.push(...rest);
+    } else if (rest && !on) { rest.forEach(x => { if (x.nextElementSibling && x.nextElementSibling.classList.contains('more-info')) x.nextElementSibling.remove(); x.remove(); }); rest = null; }
+  };
+  b.onclick = e => { e.stopPropagation(); set(!wide.has(label)); };
+  tr[0].querySelector('.name > div').append(b);
+  set(wide.has(label));
+}
+
 function table(list, inShop) {
   const L = T[lang], t = el('table'), h = el('tr'), head = el('thead'), body = el('tbody');
   const col = (cls, text) => { const c = el('th', cls, text); c.scope = 'col'; h.append(c); };
@@ -253,6 +328,126 @@ function table(list, inShop) {
   body.append(...list.flat());
   t.append(head, body);
   return t;
+}
+
+/** Estrela que guarda o item nos favoritos. */
+function star(label) {
+  const b = el('button', 'star'), s = document.createElementNS(SVG, 'svg'), p = document.createElementNS(SVG, 'path');
+  b.type = 'button';
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('aria-hidden', 'true');
+  p.setAttribute('d', 'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1L12 16.9 6.5 19.9l1.2-6.1L3.2 9.6l6.1-.8z');
+  s.append(p);
+  b.append(s);
+  b.dataset.fav = label;
+  const show = () => { const on = favs.has(label); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', (on ? T[lang].favDel : T[lang].favAdd)(label)); };
+  show();
+  b.onclick = e => {
+    e.stopPropagation();
+    if (!favs.delete(label)) favs.add(label);
+    save1('favs', JSON.stringify([...favs]));
+    labels();
+    if (onlyFavs) render(); else document.querySelectorAll('.star').forEach(x => x.dispatchEvent(new Event('fav')));
+  };
+  b.addEventListener('fav', show);
+  return b;
+}
+
+// ---------- histórico de preços ----------
+
+let past = null, pastOf = ''; // o histórico só é baixado quando alguém abre um item
+
+function history1() {
+  const v = sha || rev;
+  if (past && pastOf === v) return past;
+  pastOf = v;
+  past = (repo ? fetch('https://raw.githubusercontent.com/' + repo + '/' + (/^[0-9a-f]{40}$/.test(sha) ? sha : 'dados') + '/historico.json').then(r => r.ok ? r.json() : null)
+    : new Promise(done => {
+      const s = document.createElement('script');
+      s.src = 'historico.js?t=' + Date.now();
+      s.onload = s.onerror = () => { s.remove(); done(window.HISTORICO || null); };
+      document.head.append(s);
+    })).catch(() => null).then(d => { if (!d) past = null; return d && d.items ? d.items : null; });
+  return past;
+}
+
+const dayText = (d, long) => new Date(d * 864e5).toLocaleDateString(T[lang].locale, { timeZone: 'UTC', day: '2-digit', month: '2-digit', ...(long ? { year: 'numeric' } : {}) });
+const short = n => n.toLocaleString(T[lang].locale, { notation: 'compact', maximumSignificantDigits: 3 });
+
+/** Preço de agora e o de cada dia. */
+function priceBox(r) {
+  const L = T[lang], box = el('section', 'prices'), tiles = el('div', 'tiles'), rest = el('div', 'where', L.histLoad);
+  const tile = (k, v) => { const t = el('div'); t.append(el('span', 'sub', k), v); tiles.append(t); };
+  tile(L.lowNow, zeny(r.now.low));
+  tile(L.usualNow, zeny(r.now.mid));
+  box.append(el('h3', '', L.priceBox), tiles, rest);
+  history1().then(all => {
+    const days = all && has(all, r.label) ? all[r.label] : [];
+    if (!days.length) { rest.textContent = L.noHist; return; }
+    tile(L.lowEver, zeny(Math.min(r.now.low, ...days.map(d => d[1]))));
+    const first = Object.values(all).reduce((m, d) => Math.min(m, d[0][0]), Infinity);
+    rest.replaceWith(...(days.length > 1 ? [chart(r.label, days)] : []), numbers(days), el('p', 'where', L.since(dayText(first, true))));
+  });
+  return box;
+}
+
+function numbers(days) {
+  const L = T[lang], d = el('details'), t = el('table', 'nums'), h = el('tr'), body = el('tbody'), head = el('thead');
+  for (const k of [L.day, L.low, L.mid, L.shopsCol]) { const c = el('th', '', k); c.scope = 'col'; h.append(c); }
+  head.append(h);
+  [...days].reverse().forEach(x => { const tr = el('tr'); tr.append(el('td', '', dayText(x[0])), el('td', '', num(x[1])), el('td', '', num(x[2])), el('td', '', num(x[3]))); body.append(tr); });
+  t.append(head, body);
+  d.append(el('summary', '', L.numbers), t);
+  return d;
+}
+
+/** Duas linhas por dia: preço comum e menor preço. O dia sob o mouse (ou setas do teclado) aparece na legenda. */
+function chart(label, days) {
+  const L = T[lang], W = 380, H = 150, left = 46, right = 12, top = 10, bottom = 22, fig = el('figure', 'chart'), s = document.createElementNS(SVG, 'svg');
+  const node = (tag, a, text) => { const e = document.createElementNS(SVG, tag); for (const k in a) e.setAttribute(k, a[k]); if (text !== undefined) e.textContent = text; s.append(e); return e; };
+  const from = days[0][0], to = days[days.length - 1][0], all = days.flatMap(d => [d[1], d[2]]);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const pad = (hi - lo) * 0.12 || hi * 0.1 || 1;
+  lo = Math.max(0, lo - pad); hi += pad;
+  const x = d => left + (W - left - right) * (d - from) / (to - from), y = v => top + (H - top - bottom) * (1 - (v - lo) / (hi - lo));
+  s.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', L.chart(label));
+  s.setAttribute('tabindex', '0');
+  for (const f of [0, 0.5, 1]) {
+    const v = lo + (hi - lo) * f;
+    node('line', { x1: left, x2: W - right, y1: y(v), y2: y(v), class: 'grid' });
+    node('text', { x: left - 6, y: y(v) + 4, 'text-anchor': 'end' }, short(Math.round(v)));
+  }
+  node('text', { x: left, y: H - 5 }, dayText(from));
+  node('text', { x: W - right, y: H - 5, 'text-anchor': 'end' }, dayText(to));
+  const cross = node('line', { y1: top, y2: H - bottom, class: 'cross' }), dots = [];
+  [[2, 'usual'], [1, 'low']].forEach(([i, cls]) => {
+    node('polyline', { points: days.map(d => x(d[0]) + ',' + y(d[i])).join(' '), class: 'l ' + cls });
+    if (days.length <= 14) days.forEach(d => node('circle', { cx: x(d[0]), cy: y(d[i]), r: 3, class: 'p ' + cls }));
+    dots.push([node('circle', { r: 4.5, class: 'p ' + cls }), i]);
+  });
+  const cap = el('figcaption'), when = el('strong'), val = {};
+  cap.append(when);
+  for (const [i, cls, name] of [[2, 'usual', L.mid], [1, 'low', L.low]]) { const k = el('span', 'key ' + cls), b = el('b'); k.append(name + ' ', b); val[i] = b; cap.append(k); }
+  let at = days.length - 1;
+  const show = n => {
+    at = Math.max(0, Math.min(days.length - 1, n));
+    const d = days[at];
+    when.textContent = dayText(d[0]);
+    for (const i of [1, 2]) val[i].textContent = num(d[i]);
+    cross.setAttribute('x1', x(d[0])); cross.setAttribute('x2', x(d[0]));
+    dots.forEach(([c, i]) => { c.setAttribute('cx', x(d[0])); c.setAttribute('cy', y(d[i])); });
+  };
+  s.onpointermove = s.onpointerdown = e => {
+    const b = s.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width;
+    show(days.reduce((m, d, i) => Math.abs(x(d[0]) - px) < Math.abs(x(days[m][0]) - px) ? i : m, 0));
+  };
+  s.onpointerleave = () => show(days.length - 1);
+  s.onkeydown = e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); show(at + k); } };
+  show(at);
+  fig.append(cap, s);
+  return fig;
 }
 
 /** A loja inteira: todos os itens, com os que bateram na busca marcados. */
@@ -270,32 +465,67 @@ function card(s, hits, filtered) {
   return c;
 }
 
+const stat = (r, k) => (r.info.a.find(a => a[0] === k) || [])[1] || '';
+const MAGIC = ['Wizard', 'Sage', 'Priest'];
+const power = (r, cls) => r.part === 'Weapon' ? (MAGIC.includes(cls) ? 1000 * (r.at['MATK %'] || 0) : 0) + (parseInt(stat(r, 'Attack'), 10) || 0) : parseInt(stat(r, 'Defense'), 10) || 0;
+
+/** Aviso de onde vem a recomendação, com o link da página da classe. */
+function source(cls) {
+  const L = T[lang], a = el('a', '', 'iRO Wiki Classic · ' + cls);
+  a.href = 'https://irowiki.org/classic/' + (CLASSES[cls].page || cls);
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  return [L.source + ' ', a, '. '];
+}
+
 function render() {
   const L = T[lang];
   $('fresh').textContent = updated ? L.fresh(ago(updated)) : '';
   document.title = 'Bekka Finder · ' + L.search;
   if (!loaded) { $('count').textContent = asked ? L.fail : L.loading; return; }
   const words = fold($('q').value).split(/\s+/).filter(Boolean), type = $('type').value, max = parsePrice($('max').value);
-  const refine = +$('refine').value || 0, slots = +$('slots').value || 0, attr = $('attr').value, min = +$('min').value || 0, since = Date.now() / 1000 - $('age').value * 3600;
+  const refine = +$('refine').value || 0, slots = +$('slots').value || 0, attr = $('attr').value, min = +$('min').value || 0, cls = $('cls').value, only = $('fit').value === 'can' ? 'can' : 'best', deals = view === 'deals', since = Date.now() / 1000 - $('age').value * 3600;
   // slots = -1 quer dizer "não conferido": só sai da lista quando a pessoa filtra por slots.
-  const hit = rows.filter(r => r.s.seen >= since && (!type || r.type === type) && r.i.price <= max && r.i.refine >= refine && (!slots || r.i.slots >= slots) && (!attr || r.at[attr] >= Math.max(1, min)) && words.every(w => r.hay.includes(w)));
+  const hit = rows.filter(r => r.s.seen >= since && (!deals || r.off) && (!onlyFavs || favs.has(r.label)) && (!cls || r[only].includes(cls)) && (!type || r.type === type) && r.i.price <= max && r.i.refine >= refine && (!slots || r.i.slots >= slots) && (!attr || r.at[attr] >= Math.max(1, min)) && words.every(w => r.hay.includes(w)));
   // Quem bate no nome vem antes de quem só bate na descrição.
   const rank = r => words.length && words.every(w => r.key.includes(w)) ? 0 : 1;
   const by = {
+    off: (a, b) => b.off - a.off || a.i.price - b.i.price,
     cheap: (a, b) => a.i.price - b.i.price, dear: (a, b) => b.i.price - a.i.price,
     recent: (a, b) => b.i.seen - a.i.seen || a.i.price - b.i.price, name: (a, b) => a.i.name.localeCompare(b.i.name) || a.i.price - b.i.price,
+    // Arma: a mais forte primeiro (dano mágico para quem vive de magia). Armadura: a de maior defesa. Carta: junto das que vão no mesmo lugar.
+    part: (a, b) => PARTS.indexOf(a.part) - PARTS.indexOf(b.part) || (a.part === 'Card' ? stat(a, 'Compound on').localeCompare(stat(b, 'Compound on')) : power(b, cls) - power(a, cls)) || a.i.name.localeCompare(b.i.name) || a.i.price - b.i.price,
     attr: (a, b) => (b.at[attr] || 0) - (a.at[attr] || 0) || a.i.price - b.i.price
   }[$('sort').value];
   hit.sort((a, b) => rank(a) - rank(b) || by(a, b));
-  const shops = [...new Set(hit.map(r => r.s))], total = (view === 'shops' ? shops : hit).length;
-  $('count').textContent = hit.length ? L.results(num(hit.length), num(shops.length)) : rows.length ? L.none : L.empty;
+  const shops = [...new Set(hit.map(r => r.s))], grouped = $('sort').value === 'part' && view !== 'shops';
+  // Por equipamento, cada item aparece uma vez, na oferta mais barata; as outras abrem embaixo.
+  const byLabel = new Map();
+  if (grouped) for (const r of hit) { if (byLabel.has(r.label)) byLabel.get(r.label).push(r); else byLabel.set(r.label, [r]); }
+  const list = grouped ? [...byLabel.values()] : hit.map(r => [r]), total = (view === 'shops' ? shops : list).length;
+  $('count').textContent = hit.length ? L.results(num(hit.length), num(shops.length)) : !rows.length ? L.empty : onlyFavs ? (favs.size ? L.noFavsNow : L.noFavs) : deals ? L.noDeals : cls && only === 'best' ? L.noBest(className(cls)) : L.none;
+  const n = rows.filter(r => r.off && r.s.seen >= since).length;
+  $('dealn').textContent = n ? num(n) : '';
+  // Favorito que ninguém vende agora não tem linha na lista: aparece só o nome.
+  const selling = onlyFavs ? new Set(rows.map(r => r.label)) : null, away = onlyFavs ? [...favs].filter(f => !selling.has(f)) : [];
+  const note = [deals && hit.length ? L.dealNote : '', away.length ? L.favGone + away.join(', ') : ''].filter(Boolean).join(' ');
+  $('note').replaceChildren(...(cls && only === 'best' ? source(cls) : []), note);
+  $('note').hidden = !$('note').textContent;
   if (!hit.length) $('list').replaceChildren();
   else if (view === 'shops') {
-    const hits = new Set(hit), filtered = words.length > 0 || !!type || max !== Infinity || refine > 0 || slots > 0 || !!attr;
+    const hits = new Set(hit), filtered = words.length > 0 || !!cls || !!type || max !== Infinity || refine > 0 || slots > 0 || !!attr || onlyFavs;
     $('list').replaceChildren(...shops.slice(0, shown).map(s => card(s, hits, filtered)));
   } else {
     const c = el('div', 'box');
-    c.append(table(hit.slice(0, shown).map(r => row(r, false, !!$('attr').value)), false));
+    const mark = r => !!attr || (!!cls && only === 'can' && r.best.includes(cls));
+    let part = '';
+    c.append(table(list.slice(0, shown).map(g => {
+      const r = g[0], tr = row(r, false, mark(r));
+      if (g.length > 1) others(g, tr, mark);
+      if (!grouped || words.length || r.part === part) return tr;
+      part = r.part;
+      return [heading(part), ...tr];
+    }), false));
     $('list').replaceChildren(c);
   }
   $('range').textContent = total > shown ? L.range(num(shown), num(total)) : '';
@@ -344,22 +574,74 @@ function loadLocal() {
 const load = () => (repo ? loadRemote() : loadLocal()).catch(() => false);
 
 let wait;
-const restart = () => { shown = PAGE; render(); $('scroll').scrollTop = 0; };
+const restart = () => { shown = PAGE; render(); $('scroll').scrollTop = 0; address(); };
 const search = () => { clearTimeout(wait); restart(); };
-// Escolher um atributo já mostra primeiro quem tem mais; limpar volta à ordem de antes.
-let before = '';
-$('attr').addEventListener('input', () => {
-  if ($('attr').value && $('sort').value !== 'attr') { before = $('sort').value; $('sort').value = 'attr'; }
-  else if (!$('attr').value) { $('min').value = ''; if ($('sort').value === 'attr') $('sort').value = before || 'cheap'; }
-  $('min').disabled = !$('attr').value;
+
+// ---------- link da busca ----------
+
+const FIELDS = { q: '', cls: '', fit: 'best', type: '', attr: '', min: '', max: '', refine: '', slots: '', age: '24', sort: 'cheap' };
+/** Ordem de cada situação quando a pessoa não escolheu outra. */
+const usualSort = () => view === 'deals' ? 'off' : $('attr').value ? 'attr' : $('cls').value ? 'part' : 'cheap';
+/** A busca atual como endereço. Só entra o que foi mudado. */
+function link() {
+  const p = new URLSearchParams();
+  if (view !== 'shops') p.set('view', view);
+  for (const k in FIELDS) { const v = $(k).value.trim(); if (v && v !== (k === 'sort' ? usualSort() : FIELDS[k]) && !(k === 'fit' && !$('cls').value)) p.set(k, v); }
+  const s = p.toString();
+  return s ? '?' + s : '';
+}
+function address() {
+  if (loaded && repo) try { window.history.replaceState(null, '', location.pathname + link()); } catch (e) { /* trocas demais em pouco tempo */ }
+}
+/** Preenche a busca com o que veio no endereço. Tipo e atributo só existem na lista depois que os dados chegam. */
+function fromAddress() {
+  const p = new URLSearchParams(location.search);
+  for (const k in FIELDS) {
+    const v = (p.get(k) || '').slice(0, 80);
+    if (k === 'sort') { labels(); $('sort').value = usualSort(); } // a ordem depende da classe, do atributo e da visão
+    if (!v) continue;
+    const f = $(k);
+    if (f.tagName !== 'SELECT' || [...f.options].some(o => o.value === v)) f.value = v;
+  }
+}
+$('share').onclick = async () => {
+  const url = 'https://bekkafinder.xyz/' + link(), w = $('share').querySelector('.word');
+  try { await navigator.clipboard.writeText(url); } catch (e) { window.prompt(T[lang].shareHint, url); return; }
+  $('share').classList.add('ok');
+  w.textContent = T[lang].shared;
+  setTimeout(() => { $('share').classList.remove('ok'); w.textContent = T[lang].share; }, 1800);
+};
+$('favs').onclick = () => { onlyFavs = !onlyFavs; labels(); restart(); };
+
+// Escolher atributo ou classe já põe a lista na ordem certa; limpar volta à ordem de costume.
+function reorder(id) {
+  const now = $('sort').value;
+  labels();
+  if ($(id).value || now === (id === 'attr' ? 'attr' : 'part')) $('sort').value = usualSort();
+}
+$('attr').addEventListener('input', () => { if (!$('attr').value) $('min').value = ''; reorder('attr'); });
+$('cls').addEventListener('input', () => {
+  if ($('cls').value && view === 'shops') view = 'items'; // melhores itens se compara item por item
+  reorder('cls');
 });
-for (const id of ['q', 'attr', 'min', 'max', 'refine', 'slots', 'type', 'age', 'sort'])
+for (const id of ['q', 'cls', 'fit', 'attr', 'min', 'max', 'refine', 'slots', 'type', 'age', 'sort'])
   $(id).addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(search, 120); });
 $('go').onclick = search;
 $('q').onkeydown = e => { if (e.key === 'Enter') search(); };
 document.querySelectorAll('[data-view]').forEach(b => {
-  b.onclick = () => { view = b.dataset.view; save1('view', view); labels(); restart(); };
+  b.onclick = () => {
+    const was = view;
+    view = b.dataset.view;
+    save1('view', view);
+    if (view === 'deals' && was !== 'deals') sortBefore = $('sort').value;
+    const back = was === 'deals' && view !== 'deals' && $('sort').value === 'off';
+    labels();
+    if (view === 'deals' && was !== 'deals') $('sort').value = 'off';
+    if (back) $('sort').value = sortBefore === 'cheap' || ![...$('sort').options].some(o => o.value === sortBefore) ? usualSort() : sortBefore;
+    restart();
+  };
 });
+let sortBefore = 'cheap';
 $('filters').onclick = () => $('filters').setAttribute('aria-expanded', String($('bar').classList.toggle('open')));
 $('more').onclick = () => { shown += PAGE; render(); };
 $('lang').onchange = () => { lang = $('lang').value; save1('lang', lang); labels(); render(); };
@@ -369,8 +651,13 @@ $('theme').onclick = () => {
   document.documentElement.dataset.theme = theme;
   labels();
 };
+{
+  const v = new URLSearchParams(location.search);
+  if (VIEWS.includes(v.get('view'))) view = v.get('view');
+  else if ([...v.keys()].some(k => k in FIELDS)) view = 'shops';
+}
 labels();
 render();
-load().then(() => { asked = true; labels(); render(); });
+load().then(() => { asked = true; labels(); fromAddress(); labels(); render(); });
 setInterval(async () => { if (!document.hidden && await load()) { labels(); render(); } }, EVERY);
 setInterval(() => { if (loaded) $('fresh').textContent = updated ? T[lang].fresh(ago(updated)) : ''; }, 30000);

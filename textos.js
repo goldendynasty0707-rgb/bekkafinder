@@ -16,6 +16,12 @@ const T = {
     cards: 'Cartas encaixadas', slotsLabel: 'Slots', unread: 'não conferidos', copy: c => 'Copiar ' + c, copied: 'Copiado', db: 'Ver no Divine Pride',
     affix: 'Carta no nome', unknown: 'Item fora da base: o nome foi copiado da loja como apareceu.',
     dark: 'Escuro', light: 'Claro', toDark: 'Mudar para o modo escuro', toLight: 'Mudar para o modo claro',
+    deals: 'Ofertas', off: 'Maior desconto', usual: 'comum', favs: 'Favoritos', share: 'Copiar link', shared: 'Link copiado', shareHint: 'Copiar o link desta busca', dealNote: '25% ou mais abaixo do preço comum, em itens com 3 lojas ou mais. Confira cartas e atributos no jogo antes de comprar.', noDeals: 'Nenhuma oferta com esses filtros agora.', noFavs: 'Toque na estrela de um item para guardá-lo aqui.', noFavsNow: 'Nenhum favorito à venda com esses filtros agora.', favGone: 'Sem loja agora: ', favAdd: n => 'Guardar ' + n + ' nos favoritos', favDel: n => 'Tirar ' + n + ' dos favoritos', priceBox: 'Preço', lowNow: 'Menor agora', usualNow: 'Comum agora', lowEver: 'Menor já visto', low: 'Menor', mid: 'Comum', day: 'Dia', shopsCol: 'Lojas', numbers: 'Ver números', histLoad: 'Carregando histórico…', noHist: 'Ainda não há histórico deste item.', since: d => 'O histórico começou em ' + d + '.', chart: n => 'Preço por dia de ' + n,
+    cls: 'Classe', fit: 'Quais itens da classe', fitBest: 'Recomendados', fitCan: 'Tudo que usa', byPart: 'Por equipamento', weapons: 'Armas', bestFor: 'Recomendado para', picked: 'Recomendado',
+    source: 'Itens que a classe pode usar no Landverse e que são recomendados no guia',
+    noBest: c => 'Nenhum item recomendado para ' + c + ' está à venda agora. Escolha “Tudo que usa” para ver o resto.',
+    classes: { Knight: 'Cavaleiro (Knight)', Crusader: 'Templário (Crusader)', Wizard: 'Bruxo (Wizard)', Sage: 'Sábio (Sage)', Hunter: 'Caçador (Hunter)', Bard: 'Bardo (Bard)', Dancer: 'Odalisca (Dancer)', Priest: 'Sacerdote (Priest)', Monk: 'Monge (Monk)', Blacksmith: 'Ferreiro (Blacksmith)', Alchemist: 'Alquimista (Alchemist)', Assassin: 'Mercenário (Assassin)', Rogue: 'Arruaceiro (Rogue)' },
+    moreOffers: n => 'mais ' + n + (n === '1' ? ' oferta' : ' ofertas'), lessOffers: 'esconder ofertas',
     ad: 'Anúncio', adHere: 'Anuncie aqui', advertise: 'Anunciar', contact: 'Contato',
     foot: 'Projeto de fã, sem ligação com a Maxion ou a Gravity. Preços de quando a loja foi vista; posição aproximada.'
   },
@@ -34,6 +40,11 @@ const T = {
     cards: 'Cards inserted', slotsLabel: 'Slots', unread: 'not checked', copy: c => 'Copy ' + c, copied: 'Copied', db: 'View on Divine Pride',
     affix: 'Card in name', unknown: 'Not in the item database: name copied from the shop as shown.',
     dark: 'Dark', light: 'Light', toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
+    deals: 'Deals', off: 'Biggest discount', usual: 'usual', favs: 'Favorites', share: 'Copy link', shared: 'Link copied', shareHint: 'Copy the link to this search', dealNote: 'At least 25% below the usual price, for items sold in 3 or more shops. Check cards and attributes in game before buying.', noDeals: 'No deals match these filters right now.', noFavs: 'Tap the star on an item to keep it here.', noFavsNow: 'None of your favorites is on sale with these filters right now.', favGone: 'No shop right now: ', favAdd: n => 'Add ' + n + ' to favorites', favDel: n => 'Remove ' + n + ' from favorites', priceBox: 'Price', lowNow: 'Lowest now', usualNow: 'Usual now', lowEver: 'Lowest seen', low: 'Lowest', mid: 'Usual', day: 'Day', shopsCol: 'Shops', numbers: 'Show numbers', histLoad: 'Loading history…', noHist: 'No history for this item yet.', since: d => 'History started on ' + d + '.', chart: n => 'Daily price of ' + n,
+    cls: 'Class', fit: 'Which class items', fitBest: 'Recommended', fitCan: 'All usable', byPart: 'By equipment', weapons: 'Weapons', bestFor: 'Recommended for', picked: 'Recommended',
+    source: 'Items the class can use in Landverse and that are recommended in the guide',
+    noBest: c => 'No item recommended for ' + c + ' is on sale right now. Choose “All usable” to see the rest.', classes: {},
+    moreOffers: n => n + (n === '1' ? ' more offer' : ' more offers'), lessOffers: 'hide offers',
     ad: 'Ad', adHere: 'Advertise here', advertise: 'Advertise', contact: 'Contact',
     foot: 'Fan project, not affiliated with Maxion or Gravity. Prices are from when the shop was seen; positions are approximate.'
   },
@@ -51,6 +62,11 @@ const T = {
     cards: 'การ์ดที่ใส่อยู่', slotsLabel: 'ช่องการ์ด', unread: 'ยังไม่ได้ตรวจสอบ', copy: c => 'คัดลอก ' + c, copied: 'คัดลอกแล้ว', db: 'ดูใน Divine Pride',
     affix: 'การ์ดในชื่อไอเทม', unknown: 'ไม่พบไอเทมนี้ในฐานข้อมูล แสดงชื่อตามที่เห็นในร้าน',
     dark: 'มืด', light: 'สว่าง', toDark: 'เปลี่ยนเป็นโหมดมืด', toLight: 'เปลี่ยนเป็นโหมดสว่าง',
+    deals: 'ราคาดี', off: 'ส่วนลดมากที่สุด', usual: 'ปกติ', favs: 'รายการโปรด', share: 'คัดลอกลิงก์', shared: 'คัดลอกลิงก์แล้ว', shareHint: 'คัดลอกลิงก์ของการค้นหานี้', dealNote: 'ถูกกว่าราคาปกติ 25% ขึ้นไป เฉพาะไอเทมที่มีขาย 3 ร้านขึ้นไป ตรวจสอบการ์ดและค่าสถานะในเกมก่อนซื้อ', noDeals: 'ตอนนี้ไม่มีของราคาดีที่ตรงกับตัวกรอง', noFavs: 'กดรูปดาวที่ไอเทมเพื่อเก็บไว้ที่นี่', noFavsNow: 'ตอนนี้ไม่มีรายการโปรดที่ขายอยู่ตามตัวกรองนี้', favGone: 'ตอนนี้ไม่มีร้านขาย: ', favAdd: n => 'เพิ่ม ' + n + ' ในรายการโปรด', favDel: n => 'ลบ ' + n + ' ออกจากรายการโปรด', priceBox: 'ราคา', lowNow: 'ต่ำสุดตอนนี้', usualNow: 'ปกติตอนนี้', lowEver: 'ต่ำสุดที่เคยพบ', low: 'ต่ำสุด', mid: 'ปกติ', day: 'วันที่', shopsCol: 'ร้านค้า', numbers: 'ดูตัวเลข', histLoad: 'กำลังโหลดประวัติราคา…', noHist: 'ยังไม่มีประวัติราคาของไอเทมนี้', since: d => 'เริ่มเก็บประวัติเมื่อ ' + d, chart: n => 'ราคารายวันของ ' + n,
+    cls: 'อาชีพ', fit: 'ไอเทมของอาชีพ', fitBest: 'แนะนำ', fitCan: 'ที่ใช้ได้ทั้งหมด', byPart: 'ตามอุปกรณ์', weapons: 'อาวุธ', bestFor: 'แนะนำสำหรับ', picked: 'แนะนำ',
+    source: 'ไอเทมที่อาชีพนี้ใช้ได้ใน Landverse และได้รับการแนะนำในคู่มือ',
+    noBest: c => 'ตอนนี้ไม่มีไอเทมแนะนำสำหรับ ' + c + ' วางขาย เลือก “ที่ใช้ได้ทั้งหมด” เพื่อดูไอเทมอื่น', classes: {},
+    moreOffers: n => 'อีก ' + n + ' รายการ', lessOffers: 'ซ่อนรายการ',
     ad: 'โฆษณา', adHere: 'ลงโฆษณาที่นี่', advertise: 'ลงโฆษณา', contact: 'ติดต่อ',
     foot: 'โปรเจกต์โดยแฟนเกม ไม่มีส่วนเกี่ยวข้องกับ Maxion หรือ Gravity ราคาเป็นข้อมูล ณ เวลาที่พบร้าน ตำแหน่งเป็นค่าโดยประมาณ'
   },
@@ -68,6 +84,11 @@ const T = {
     cards: 'Mga nakakabit na card', slotsLabel: 'Slot', unread: 'hindi pa nasuri', copy: c => 'Kopyahin ang ' + c, copied: 'Nakopya', db: 'Tingnan sa Divine Pride',
     affix: 'Card sa pangalan', unknown: 'Wala sa database ang item: kinopya ang pangalan ayon sa nakita sa tindahan.',
     dark: 'Madilim', light: 'Maliwanag', toDark: 'Lumipat sa dark mode', toLight: 'Lumipat sa light mode',
+    deals: 'Mga sulit', off: 'Pinakamalaking diskuwento', usual: 'karaniwan', favs: 'Mga paborito', share: 'Kopyahin ang link', shared: 'Nakopya ang link', shareHint: 'Kopyahin ang link ng paghahanap na ito', dealNote: '25% o higit pang mas mura sa karaniwang presyo, sa mga item na nasa 3 tindahan o higit pa. Tingnan ang mga card at katangian sa laro bago bumili.', noDeals: 'Walang sulit na tugma sa mga filter ngayon.', noFavs: 'Pindutin ang bituin ng isang item para itabi ito rito.', noFavsNow: 'Walang paboritong ibinebenta ngayon na tugma sa mga filter.', favGone: 'Walang tindahan ngayon: ', favAdd: n => 'Idagdag ang ' + n + ' sa mga paborito', favDel: n => 'Alisin ang ' + n + ' sa mga paborito', priceBox: 'Presyo', lowNow: 'Pinakamura ngayon', usualNow: 'Karaniwan ngayon', lowEver: 'Pinakamurang nakita', low: 'Pinakamura', mid: 'Karaniwan', day: 'Araw', shopsCol: 'Mga tindahan', numbers: 'Tingnan ang mga numero', histLoad: 'Nilo-load ang kasaysayan…', noHist: 'Wala pang kasaysayan ang item na ito.', since: d => 'Nagsimula ang kasaysayan noong ' + d + '.', chart: n => 'Presyo kada araw ng ' + n,
+    cls: 'Class', fit: 'Aling item ng class', fitBest: 'Inirerekomenda', fitCan: 'Lahat ng magagamit', byPart: 'Ayon sa kagamitan', weapons: 'Mga armas', bestFor: 'Inirerekomenda para sa', picked: 'Inirerekomenda',
+    source: 'Mga item na magagamit ng class sa Landverse at inirerekomenda sa gabay',
+    noBest: c => 'Walang ibinebentang item na inirerekomenda para sa ' + c + ' ngayon. Piliin ang “Lahat ng magagamit” para makita ang iba.', classes: {},
+    moreOffers: n => n + ' pang alok', lessOffers: 'itago ang mga alok',
     ad: 'Patalastas', adHere: 'Mag-advertise dito', advertise: 'Mag-advertise', contact: 'Makipag-ugnayan',
     foot: 'Proyekto ng fan, walang kaugnayan sa Maxion o Gravity. Ang presyo ay mula nang makita ang tindahan; tinatayang posisyon lamang.'
   }
