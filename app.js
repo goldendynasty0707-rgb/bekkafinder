@@ -2,6 +2,8 @@
 // Os textos do jogo (nomes de item e de loja) vêm de terceiros: só entram na página por textContent.
 // Endereço que recebe anunciantes e contatos (https://... ou mailto:...). Vazio = os links ficam escondidos.
 const CONTACT = '';
+// Carteira que recebe as doações (rede Ronin).
+const WALLET = '0xBcC73e485da66536D75FD7BD37be120Ddb172973';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
@@ -173,8 +175,32 @@ function labels() {
   ads();
 }
 
-function seen(s) {
-  return el('span', Date.now() / 1000 - s.seen > 6 * 3600 ? 'old' : '', ago(s.seen));
+// Quanto mais antiga a leitura, menor a chance de a loja continuar igual. Limites em minutos: verde, lima, amarelo, laranja; depois, vermelho.
+const TRUST = [30, 90, 180, 240];
+/** Nível (0 a 4) e tamanho da barra: 100% agora, 60% com 2 h, 20% com 4 h e quase vazia com 24 h. */
+function trust(t) {
+  const m = Math.max(0, (Date.now() / 1000 - t) / 60), i = TRUST.findIndex(x => m < x);
+  return { level: i < 0 ? 4 : i, full: Math.round(m < 240 ? 100 - m / 3 : Math.max(5, 20 - (m - 240) / 80)) };
+}
+/** Barra de confiança. Curta (nas listas): só a barra e o nível; o nome completo fica para o leitor de tela e no título. */
+function trustBar(t, brief) {
+  const L = T[lang], { level, full } = trust(t), box = el('span', 'trust t' + level), bar = el('span', 'meter'), fill = el('span');
+  fill.style.width = full + '%';
+  bar.append(fill);
+  box.title = L.trust + ': ' + L.levels[level];
+  box.append(el('span', brief ? 'sr' : 'what', L.trust + ': '), bar, el('b', '', L.levels[level]));
+  return box;
+}
+/** Há quanto tempo a loja foi lida, com a confiança. Se atualiza sozinho enquanto a página fica aberta. */
+function seen(s, brief) {
+  const box = el('span', 'seen');
+  const show = () => box.replaceChildren(el('span', Date.now() / 1000 - s.seen > 6 * 3600 ? 'old' : '', ago(s.seen)), trustBar(s.seen, brief));
+  show();
+  box.addEventListener('tick', show);
+  return box;
+}
+function fresh() {
+  $('fresh').replaceChildren(...(updated ? [el('span', 'read', T[lang].fresh(ago(updated))), trustBar(updated)] : []));
 }
 
 const coord = s => s.x ? s.map + ' ' + s.x + '/' + s.y : T[lang].noplace;
@@ -263,7 +289,7 @@ function row(r, inShop, match) {
   if (!inShop) {
     const at = el('td', 'c-place'), box = el('div', 'at'), text = el('div'), when = el('span', 'sub');
     const name = shopName(r.s);
-    when.append(seen(r.s));
+    when.append(seen(r.s, true));
     if (name) { const n = el('div'); n.append(name); text.append(n); }
     text.append(el('span', 'coord', coord(r.s)), when);
     box.append(text);
@@ -480,7 +506,7 @@ function source(cls) {
 
 function render() {
   const L = T[lang];
-  $('fresh').textContent = updated ? L.fresh(ago(updated)) : '';
+  fresh();
   document.title = 'Bekka Finder · ' + L.search;
   if (!loaded) { $('count').textContent = asked ? L.fail : L.loading; return; }
   const words = fold($('q').value).split(/\s+/).filter(Boolean), type = $('type').value, max = parsePrice($('max').value);
@@ -611,6 +637,18 @@ $('share').onclick = async () => {
   w.textContent = T[lang].shared;
   setTimeout(() => { $('share').classList.remove('ok'); w.textContent = T[lang].share; }, 1800);
 };
+// ---------- doação ----------
+
+$('wallet').textContent = WALLET;
+document.querySelectorAll('[data-donate]').forEach(b => { b.onclick = () => $('donate').showModal(); });
+$('donate-close').onclick = () => $('donate').close();
+$('donate').onclick = e => { if (e.target === $('donate')) $('donate').close(); }; // clique fora da caixa
+$('donate-copy').onclick = async () => {
+  const b = $('donate-copy');
+  try { await navigator.clipboard.writeText(WALLET); } catch (e) { getSelection().selectAllChildren($('wallet')); return; }
+  b.textContent = T[lang].copied;
+  setTimeout(() => { b.textContent = T[lang].walletCopy; }, 1800);
+};
 $('favs').onclick = () => { onlyFavs = !onlyFavs; labels(); restart(); };
 
 // Escolher atributo ou classe já põe a lista na ordem certa; limpar volta à ordem de costume.
@@ -660,4 +698,4 @@ labels();
 render();
 load().then(() => { asked = true; labels(); fromAddress(); labels(); render(); });
 setInterval(async () => { if (!document.hidden && await load()) { labels(); render(); } }, EVERY);
-setInterval(() => { if (loaded) $('fresh').textContent = updated ? T[lang].fresh(ago(updated)) : ''; }, 30000);
+setInterval(() => { if (loaded) { fresh(); document.querySelectorAll('.seen').forEach(x => x.dispatchEvent(new Event('tick'))); } }, 30000);

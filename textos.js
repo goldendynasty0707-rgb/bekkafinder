@@ -22,6 +22,9 @@ const T = {
     noBest: c => 'Nenhum item recomendado para ' + c + ' está à venda agora. Escolha “Tudo que usa” para ver o resto.',
     classes: { Knight: 'Cavaleiro (Knight)', Crusader: 'Templário (Crusader)', Wizard: 'Bruxo (Wizard)', Sage: 'Sábio (Sage)', Hunter: 'Caçador (Hunter)', Bard: 'Bardo (Bard)', Dancer: 'Odalisca (Dancer)', Priest: 'Sacerdote (Priest)', Monk: 'Monge (Monk)', Blacksmith: 'Ferreiro (Blacksmith)', Alchemist: 'Alquimista (Alchemist)', Assassin: 'Mercenário (Assassin)', Rogue: 'Arruaceiro (Rogue)' },
     moreOffers: n => 'mais ' + n + (n === '1' ? ' oferta' : ' ofertas'), lessOffers: 'esconder ofertas',
+    trust: 'Nível de confiança', levels: ['Muito alto', 'Alto', 'Médio', 'Baixo', 'Muito baixo'],
+    donate: 'Doar', donateFoot: 'Ajude com uma doação', donateTitle: 'Ajude o Bekka Finder', donateText: 'O Bekka Finder é gratuito. Se ele ajuda você, uma doação de qualquer valor ajuda a manter o site no ar.',
+    wallet: 'Carteira Ronin', walletCopy: 'Copiar carteira', donateWarn: 'Envie somente pela rede Ronin e confira o endereço antes de confirmar. Transferências não podem ser desfeitas.', close: 'Fechar',
     ad: 'Anúncio', adHere: 'Anuncie aqui', advertise: 'Anunciar', contact: 'Contato',
     foot: 'Projeto de fã, sem ligação com a Maxion ou a Gravity. Preços de quando a loja foi vista; posição aproximada.'
   },
@@ -45,6 +48,9 @@ const T = {
     source: 'Items the class can use in Landverse and that are recommended in the guide',
     noBest: c => 'No item recommended for ' + c + ' is on sale right now. Choose “All usable” to see the rest.', classes: {},
     moreOffers: n => n + (n === '1' ? ' more offer' : ' more offers'), lessOffers: 'hide offers',
+    trust: 'Confidence level', levels: ['Very high', 'High', 'Medium', 'Low', 'Very low'],
+    donate: 'Donate', donateFoot: 'Help with a donation', donateTitle: 'Support Bekka Finder', donateText: 'Bekka Finder is free. If it helps you, a donation of any amount helps keep the site running.',
+    wallet: 'Ronin wallet', walletCopy: 'Copy wallet', donateWarn: 'Send only on the Ronin network and check the address before confirming. Transfers cannot be undone.', close: 'Close',
     ad: 'Ad', adHere: 'Advertise here', advertise: 'Advertise', contact: 'Contact',
     foot: 'Fan project, not affiliated with Maxion or Gravity. Prices are from when the shop was seen; positions are approximate.'
   },
@@ -67,6 +73,9 @@ const T = {
     source: 'ไอเทมที่อาชีพนี้ใช้ได้ใน Landverse และได้รับการแนะนำในคู่มือ',
     noBest: c => 'ตอนนี้ไม่มีไอเทมแนะนำสำหรับ ' + c + ' วางขาย เลือก “ที่ใช้ได้ทั้งหมด” เพื่อดูไอเทมอื่น', classes: {},
     moreOffers: n => 'อีก ' + n + ' รายการ', lessOffers: 'ซ่อนรายการ',
+    trust: 'ระดับความเชื่อมั่น', levels: ['สูงมาก', 'สูง', 'ปานกลาง', 'ต่ำ', 'ต่ำมาก'],
+    donate: 'บริจาค', donateFoot: 'ช่วยสนับสนุนด้วยการบริจาค', donateTitle: 'สนับสนุน Bekka Finder', donateText: 'Bekka Finder ใช้งานได้ฟรี หากเว็บนี้มีประโยชน์กับคุณ การบริจาคไม่ว่าจำนวนเท่าใดก็ช่วยให้เว็บเปิดให้บริการต่อไปได้',
+    wallet: 'กระเป๋าเงิน Ronin', walletCopy: 'คัดลอกที่อยู่กระเป๋า', donateWarn: 'ส่งผ่านเครือข่าย Ronin เท่านั้น และตรวจสอบที่อยู่ก่อนยืนยัน การโอนไม่สามารถยกเลิกได้', close: 'ปิด',
     ad: 'โฆษณา', adHere: 'ลงโฆษณาที่นี่', advertise: 'ลงโฆษณา', contact: 'ติดต่อ',
     foot: 'โปรเจกต์โดยแฟนเกม ไม่มีส่วนเกี่ยวข้องกับ Maxion หรือ Gravity ราคาเป็นข้อมูล ณ เวลาที่พบร้าน ตำแหน่งเป็นค่าโดยประมาณ'
   },
@@ -89,6 +98,9 @@ const T = {
     source: 'Mga item na magagamit ng class sa Landverse at inirerekomenda sa gabay',
     noBest: c => 'Walang ibinebentang item na inirerekomenda para sa ' + c + ' ngayon. Piliin ang “Lahat ng magagamit” para makita ang iba.', classes: {},
     moreOffers: n => n + ' pang alok', lessOffers: 'itago ang mga alok',
+    trust: 'Antas ng kumpiyansa', levels: ['Napakataas', 'Mataas', 'Katamtaman', 'Mababa', 'Napakababa'],
+    donate: 'Mag-donate', donateFoot: 'Tumulong sa pamamagitan ng donasyon', donateTitle: 'Suportahan ang Bekka Finder', donateText: 'Libre ang Bekka Finder. Kung nakakatulong ito sa iyo, ang anumang halaga ng donasyon ay tumutulong para manatiling bukas ang site.',
+    wallet: 'Ronin wallet', walletCopy: 'Kopyahin ang wallet', donateWarn: 'Ipadala lamang sa Ronin network at suriin ang address bago kumpirmahin. Hindi na mababawi ang mga transfer.', close: 'Isara',
     ad: 'Patalastas', adHere: 'Mag-advertise dito', advertise: 'Mag-advertise', contact: 'Makipag-ugnayan',
     foot: 'Proyekto ng fan, walang kaugnayan sa Maxion o Gravity. Ang presyo ay mula nang makita ang tindahan; tinatayang posisyon lamang.'
   }
