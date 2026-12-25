@@ -38,24 +38,35 @@ function restock() {
   }
 }
 
-const wide1 = window.matchMedia('(min-width: 1500px)');
-const panel = $('build');
-let shownPanel = load1('buildOff') !== '1';
+// Coluna da esquerda: Filtros e Builder em abas. Em tela larga fica sempre à vista; nas outras é uma gaveta.
+const wide1 = window.matchMedia('(min-width: 1180px)');
+const panel = $('build'), left = $('left');
+let tab = load1('tab') === 'build' ? 'build' : 'filters', drawer = false, opener = null;
 function placePanel() {
-  const on = wide1.matches ? shownPanel : panel.classList.contains('open');
-  panel.hidden = !on;
-  $('shade').hidden = wide1.matches || !on;
-  document.querySelectorAll('[data-build]').forEach(b => b.setAttribute('aria-expanded', String(on)));
+  const on = wide1.matches || drawer;
+  left.hidden = !on;
+  $('shade').hidden = wide1.matches || !drawer;
+  $('left-close').hidden = wide1.matches;
+  panel.hidden = tab !== 'build';
+  $('pane-filters').hidden = tab !== 'filters';
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
+  $('filters').setAttribute('aria-expanded', String(on && tab === 'filters'));
+  document.querySelectorAll('[data-build]').forEach(b => b.setAttribute('aria-expanded', String(on && tab === 'build')));
 }
-function togglePanel(on) {
-  if (wide1.matches) { shownPanel = on; save1('buildOff', on ? '0' : '1'); } else panel.classList.toggle('open', on);
+function openTab(t, from) {
+  tab = t;
+  save1('tab', t);
+  if (!wide1.matches) { drawer = true; if (from) opener = from; }
   placePanel();
-  if (on) $('build-title').focus(); else document.querySelector('[data-build]').focus();
+  $('tab-' + t).focus();
 }
-wide1.addEventListener('change', () => { panel.classList.remove('open'); placePanel(); });
-document.querySelectorAll('[data-build]').forEach(b => { b.onclick = () => togglePanel(panel.hidden); });
-$('build-close').onclick = $('shade').onclick = () => togglePanel(false);
-panel.onkeydown = e => { if (e.key === 'Escape' && !wide1.matches) togglePanel(false); };
+function closePanel() { drawer = false; placePanel(); if (opener) opener.focus(); }
+wide1.addEventListener('change', () => { drawer = false; placePanel(); });
+document.querySelectorAll('[data-build]').forEach(b => { b.onclick = () => openTab('build', b); });
+$('filters').onclick = () => openTab('filters', $('filters'));
+document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => openTab(b.dataset.tab); });
+$('left-close').onclick = $('shade').onclick = closePanel;
+left.onkeydown = e => { if (e.key === 'Escape' && !wide1.matches) closePanel(); };
 
 // ---------- personagem ----------
 
@@ -284,7 +295,7 @@ function buildButton(r) {
       if (s) { wear(s, o); done = true; }
     }
     b.textContent = done ? L.bUsed : isCard ? L.bNoRoom : L.bNotClass;
-    if (done) { changed(); if (panel.hidden) togglePanel(true); }
+    if (done) { changed(); if (left.hidden || panel.hidden) openTab('build', b); }
     setTimeout(() => { b.textContent = L.bUse; }, 2500);
   };
   return b;

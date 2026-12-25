@@ -154,12 +154,12 @@ function labels() {
   document.querySelectorAll('[data-a]').forEach(e => { e.setAttribute('aria-label', L[e.dataset.a]); });
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   $('lang').value = lang;
-  $('theme').textContent = theme === 'dark' ? L.light : L.dark;
-  $('theme').setAttribute('aria-label', theme === 'dark' ? L.toLight : L.toDark);
+  $('theme').title = theme === 'dark' ? L.toLight : L.toDark;
+  $('theme').setAttribute('aria-label', $('theme').title);
   fill($('type'), [['', L.all], ...[...new Set(rows.map(r => r.type).filter(Boolean))].map(t => [t, game(t)]).sort((a, b) => a[1].localeCompare(b[1], L.locale))]);
   fill($('cls'), [['', L.all], ...Object.keys(CLASSES).map(c => [c, className(c)]).sort((a, b) => a[1].localeCompare(b[1], L.locale))]);
   fill($('fit'), [['best', L.fitBest], ['can', L.fitCan]]);
-  $('fit').disabled = !$('cls').value;
+  $('fitbox').hidden = !$('cls').value;
   const used = new Set(rows.flatMap(r => Object.keys(r.at)));
   fill($('attr'), [['', L.all], ...[...ATTRS.flatMap(([k]) => [k, k + ' %']), 'aspd', 'cast'].filter(k => used.has(k) || k === $('attr').value).map(k => [k, attrName(k)])]);
   const first = !$('age').options.length;
@@ -354,6 +354,12 @@ function table(list, inShop) {
   const col = (cls, text) => { const c = el('th', cls, text); c.scope = 'col'; h.append(c); };
   col('', L.item); col('num c-price', L.price); col('num c-qty', L.qty);
   if (!inShop) col('c-place', L.place);
+  if (inShop) { // o cabeçalho se repetiria em cada loja: fica só para o leitor de tela, e as larguras vêm das colunas
+    const cols = el('colgroup');
+    cols.append(el('col'), el('col', 'w-price'), el('col', 'w-qty'));
+    t.className = 'inside';
+    t.append(cols);
+  }
   head.append(h);
   body.append(...list.flat());
   t.append(head, body);
@@ -482,14 +488,14 @@ function chart(label, days) {
 
 /** A loja inteira: todos os itens, com os que bateram na busca marcados. */
 function card(s, hits, filtered) {
-  const c = el('section', 'box'), h = el('div', 'head'), w = el('span', 'where');
-  w.append(seen(s));
+  const c = el('section', 'box'), h = el('div', 'head'), who = el('div', 'who1'), sub = el('div', 'where'), go = el('div', 'go1');
   const name = shopName(s), title = el('h2', name ? '' : 'coord');
   title.append(name || coord(s));
-  h.append(title);
-  if (name) h.append(el('span', 'coord', coord(s)));
-  if (s.x) h.append(copyButton(s));
-  h.append(el('span', 'n', T[lang].itemsN(num(s.rows.length))), w);
+  sub.append(el('span', '', T[lang].itemsN(num(s.rows.length))), seen(s));
+  who.append(title, sub);
+  if (name) go.append(el('span', 'coord', coord(s)));
+  if (s.x) go.append(copyButton(s));
+  h.append(who, go);
   c.append(h, table(s.rows.map(r => row(r, true, filtered && hits.has(r))), true));
   if (s.missing) c.append(el('p', 'miss', T[lang].missing(num(s.missing))));
   return c;
@@ -511,6 +517,7 @@ function source(cls) {
 function render() {
   const L = T[lang];
   fresh();
+  filtersOn();
   document.title = 'Bekka Finder · ' + L.search;
   if (!loaded) { $('count').textContent = asked ? L.fail : L.loading; return; }
   const words = fold($('q').value).split(/\s+/).filter(Boolean), type = $('type').value, max = parsePrice($('max').value);
@@ -610,6 +617,13 @@ const search = () => { clearTimeout(wait); restart(); };
 // ---------- link da busca ----------
 
 const FIELDS = { q: '', cls: '', fit: 'best', type: '', attr: '', min: '', max: '', refine: '', slots: '', age: '24', sort: 'cheap' };
+/** Quantos filtros estão ligados: aparece no botão e na aba, para ninguém esquecer um ligado. */
+const NOT_FILTER = ['q', 'fit', 'min', 'sort'];
+function filtersOn() {
+  const n = Object.keys(FIELDS).filter(k => !NOT_FILTER.includes(k) && $(k).options?.length !== 0 && $(k).value.trim() !== FIELDS[k]).length;
+  document.querySelectorAll('[data-n]').forEach(b => { b.textContent = n ? num(n) : ''; });
+  $('clear').disabled = !n;
+}
 /** Ordem de cada situação quando a pessoa não escolheu outra. */
 const usualSort = () => view === 'deals' ? 'off' : $('attr').value ? 'attr' : $('cls').value ? 'part' : 'cheap';
 /** A busca atual como endereço. Só entra o que foi mudado. */
@@ -684,7 +698,13 @@ document.querySelectorAll('[data-view]').forEach(b => {
   };
 });
 let sortBefore = 'cheap';
-$('filters').onclick = () => $('filters').setAttribute('aria-expanded', String($('bar').classList.toggle('open')));
+$('clear').onclick = () => {
+  for (const k in FIELDS) if (k !== 'q' && k !== 'sort') $(k).value = FIELDS[k];
+  labels();
+  $('sort').value = usualSort();
+  restart();
+  $('cls').focus();
+};
 $('more').onclick = () => { shown += PAGE; render(); };
 $('lang').onchange = () => { lang = $('lang').value; save1('lang', lang); labels(); render(); if (window.refreshBuild) refreshBuild(); };
 $('theme').onclick = () => {
