@@ -20,9 +20,10 @@ select option { background: var(--panel); color: var(--ink); }
 a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.top { display: flex; align-items: center; gap: 10px 20px; min-height: 64px; padding: 10px max(24px, calc(50% - 886px)); background: var(--panel); border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 10px; flex: none; color: var(--ink); text-decoration: none; font: 800 21px/1 "Bricolage Grotesque", Figtree, system-ui, sans-serif; letter-spacing: -.02em; }
-.brand b { font-weight: 700; color: var(--accent); }
+/* Topo: a mesma faixa de itens reais nos dois temas, por isso sempre escuro. */
+.top { color-scheme: dark; --bg: #13151a; --panel: #1a1d23; --raised: #23272f; --ink: #f3efe7; --dim: #a6abb6; --line: #2d323b; --field: #4a505d; --accent: #f08a5d; color: var(--ink); display: flex; align-items: center; gap: 10px 20px; min-height: 90px; padding: 5px max(24px, calc(50% - 886px)); background: linear-gradient(90deg, #15171c 0 14%, rgb(21 23 28 / .62) 45% 100%), url("topo.webp") center / 1944px 108px #15171c; border-bottom: 1px solid #000; }
+.brand { flex: none; }
+.brand img, #welcome img { display: block; image-rendering: pixelated; }
 .tools { flex: none; display: flex; gap: 8px; }
 #filters { display: none; }
 .act b:empty { display: none; }
@@ -167,7 +168,7 @@ dialog::backdrop { background: rgb(0 0 0 / .6); }
 /* Escolha do idioma: cobre o site até a pessoa escolher. */
 #welcome { width: min(420px, calc(100vw - 28px)); padding: 28px 24px 24px; text-align: center; }
 #welcome::backdrop { background: rgb(8 9 12 / .82); backdrop-filter: blur(7px); }
-#welcome svg { display: block; margin: 0 auto 14px; }
+#welcome img { margin: 0 auto 18px; }
 #welcome h2 { margin: 0 0 20px; font: 800 23px/1.25 "Bricolage Grotesque", Figtree, "Noto Sans Thai", system-ui, sans-serif; }
 #welcome small { display: block; margin-top: 6px; color: var(--dim); font: 500 14px/1.5 Figtree, "Noto Sans Thai", system-ui, sans-serif; }
 .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -318,6 +319,7 @@ footer p { margin: 0; flex: 1 1 300px; }
 }
 /* Tela baixa: troca o anúncio alto por um menor e aperta o topo, para a lista continuar com espaço. */
 @media (max-height: 880px) {
+  .top { min-height: 64px; background-position: 0 0, center 5px; }
   .tower { height: 250px; }
   .tower a { padding: 10px 16px 14px; }
   .tower img { height: 36px; margin-top: 14px; }
@@ -333,7 +335,7 @@ footer p { margin: 0; flex: 1 1 300px; }
   .wide .cta { height: 30px; font-size: 13.5px; }
   .wide .pitch { font-size: 17px; }
   .wide .rest { margin-top: 0; font-size: 13px; }
-  .top { min-height: 56px; padding-block: 7px; }
+  .top { min-height: 60px; padding-block: 2px; background-position: 0 0, center 4px; }
   .page { padding-block: 12px; }
   footer { padding-block: 6px; }
 }
@@ -343,7 +345,6 @@ footer p { margin: 0; flex: 1 1 300px; }
 }
 @media (max-width: 700px) {
   .top { padding: 10px 14px; gap: 8px; }
-  .brand { font-size: 19px; gap: 8px; }
   .prefs { gap: 6px; }
   .prefs button, .prefs select { height: 40px; }
   .prefs select { width: 92px; padding: 0 4px; }
