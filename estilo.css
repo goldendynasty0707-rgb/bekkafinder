@@ -69,11 +69,22 @@ main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: colu
 .rgb a:hover .cta { background: #dd2b2b; }
 @keyframes turn { to { --turn: 360deg; } }
 @keyframes pulse { 50% { transform: scale(1.09); filter: drop-shadow(0 0 9px rgb(255 60 60 / .75)); } }
-@media (prefers-reduced-motion: reduce) { .rgb, .rgb img { animation: none; } }
-.tall { height: 600px; }
-.tall > * { flex-direction: column; align-items: flex-start; padding: 16px; }
-.mid { display: none; height: 250px; }
-.mid > * { flex-direction: column; align-items: flex-start; padding: 16px; }
+/* Versão em pé, na coluna da direita: 300 × 600, ou 300 × 250 em tela baixa. */
+.tower { height: 600px; }
+.tower a { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 14px 18px 20px; overflow: hidden; text-align: center; background: radial-gradient(circle at 50% 46%, #571212, #1a0a0c 48%, #0d0e12 78%); }
+.tower .tag { order: 0; align-self: flex-end; }
+.tower img { height: 52px; margin-top: 46px; }
+.net { width: 100%; margin: 22px 0 14px; stroke-linecap: round; stroke-linejoin: round; }
+.net .slow { stroke: #7b7f8a; stroke-opacity: .55; stroke-width: 2; stroke-dasharray: 3 9; animation: flow 3.6s linear infinite; }
+.net .base { stroke: #ff3b3b; stroke-opacity: .28; stroke-width: 8; }
+.net .fast { stroke: #ff5a4d; stroke-width: 3.5; stroke-dasharray: 26 22; animation: flow .7s linear infinite; }
+.net .spot { fill: #1a0d10; stroke: #ff5a4d; stroke-width: 2.5; }
+.net .icon { stroke: #fff; stroke-width: 2; }
+.tower .pitch { margin-top: auto; font-size: 25px; font-weight: 700; line-height: 1.18; text-wrap: balance; }
+.tower .rest { display: block; margin-top: 6px; color: #d3cfca; font-size: 16.5px; font-weight: 500; }
+.tower .cta { align-self: stretch; height: 48px; margin-top: 24px; font-size: 16px; }
+@keyframes flow { to { stroke-dashoffset: -48; } }
+@media (prefers-reduced-motion: reduce) { .rgb, .rgb img, .net * { animation: none !important; } }
 .small { height: 100px; }
 .small > * { padding: 0 16px; }
 
@@ -144,6 +155,15 @@ button.open { display: block; width: 100%; padding: 0; border: 0; background: no
 .link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
 dialog { width: min(460px, calc(100vw - 28px)); padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); }
 dialog::backdrop { background: rgb(0 0 0 / .6); }
+/* Escolha do idioma: cobre o site até a pessoa escolher. */
+#welcome { width: min(420px, calc(100vw - 28px)); padding: 28px 24px 24px; text-align: center; }
+#welcome::backdrop { background: rgb(8 9 12 / .82); backdrop-filter: blur(7px); }
+#welcome svg { display: block; margin: 0 auto 14px; }
+#welcome h2 { margin: 0 0 20px; font: 800 23px/1.25 "Bricolage Grotesque", Figtree, "Noto Sans Thai", system-ui, sans-serif; }
+#welcome small { display: block; margin-top: 6px; color: var(--dim); font: 500 14px/1.5 Figtree, "Noto Sans Thai", system-ui, sans-serif; }
+.langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.langs button { height: 54px; border: 1.5px solid var(--field); border-radius: 10px; background: var(--raised); font-size: 16.5px; font-weight: 700; }
+.langs button:hover, .langs button:focus-visible { border-color: var(--clay); background: var(--clay); color: #fff; }
 dialog h2 { margin: 0 0 8px; font-size: 19px; }
 dialog p { margin: 0 0 14px; }
 dialog code { display: block; margin: 4px 0 10px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 8px; background: var(--bg); font: 500 14px/1.5 "IBM Plex Mono", Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
@@ -289,14 +309,19 @@ footer p { margin: 0; flex: 1 1 300px; }
 }
 /* Tela baixa: troca o anúncio alto por um menor e aperta o topo, para a lista continuar com espaço. */
 @media (max-height: 880px) {
-  .tall { display: none; }
-  .mid { display: flex; }
+  .tower { height: 250px; }
+  .tower a { padding: 10px 16px 14px; }
+  .tower img { height: 36px; margin-top: 14px; }
+  .net { display: none; }
+  .tower .pitch { font-size: 20px; }
+  .tower .rest { margin-top: 3px; font-size: 14.5px; }
+  .tower .cta { height: 40px; margin-top: 14px; font-size: 14.5px; }
 }
 @media (max-height: 720px) {
   .wide { height: 48px; }
-  .rgb img { height: 25px; }
-  .cta { height: 28px; }
-  .pitch { font-size: 14px; }
+  .wide img { height: 25px; }
+  .wide .cta { height: 28px; }
+  .wide .pitch { font-size: 14px; }
   .top { min-height: 56px; padding-block: 7px; }
   .page { padding-block: 12px; }
   footer { padding-block: 6px; }

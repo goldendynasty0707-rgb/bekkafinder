@@ -706,7 +706,29 @@ $('clear').onclick = () => {
   $('cls').focus();
 };
 $('more').onclick = () => { shown += PAGE; render(); };
-$('lang').onchange = () => { lang = $('lang').value; save1('lang', lang); labels(); render(); if (window.refreshBuild) refreshBuild(); };
+function setLang(to) {
+  lang = to;
+  save1('lang', lang);
+  labels();
+  render();
+  if (window.refreshBuild) refreshBuild();
+}
+$('lang').onchange = () => setLang($('lang').value);
+/** Todo carregamento da página começa pela escolha do idioma; só um dos botões fecha a janela. */
+{
+  const w = $('welcome');
+  let chosen = false;
+  const ask = () => {
+    chosen = false;
+    if (!w.open) w.showModal();
+    w.querySelector('[data-lang="' + lang + '"]').focus();
+  };
+  w.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { chosen = true; setLang(b.dataset.lang); w.close(); }; });
+  w.addEventListener('cancel', e => e.preventDefault());
+  w.addEventListener('close', () => { if (!chosen) ask(); });
+  addEventListener('pageshow', e => { if (e.persisted) ask(); });
+  ask();
+}
 $('theme').onclick = () => {
   theme = theme === 'dark' ? 'light' : 'dark';
   save1('theme', theme);

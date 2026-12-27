@@ -10,7 +10,7 @@
 <title>Bekka Finder</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23C2410C'/%3E%3Ccircle cx='18' cy='18' r='9.5' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M25 25L32 32' stroke='%23fff' stroke-width='5.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="estilo.css?v=20261225">
+<link rel="stylesheet" href="estilo.css?v=20261227">
 </head>
 <body>
 <header class="top">
@@ -107,8 +107,22 @@
     </div>
   </main>
   <div class="side">
-    <aside class="ad tall" data-ad="300 × 600"></aside>
-    <aside class="ad mid" data-ad="300 × 250"></aside>
+    <aside class="rgb tower" data-a="sponsorTag">
+      <a href="https://www.exitlag.com/refer/10388888" target="_blank" rel="sponsored noopener">
+        <span class="tag" data-t="sponsorTag"></span>
+        <img src="exitlag.svg" alt="ExitLag" width="222" height="52">
+        <svg class="net" viewBox="0 0 270 210" fill="none" aria-hidden="true">
+          <g class="slow"><path d="M34 105C70 20 110 22 135 60S205 40 236 105"/><path d="M34 105C80 190 120 196 150 150S210 180 236 105"/><path d="M34 105C60 60 100 150 135 128S200 60 236 105"/></g>
+          <path class="base" d="M34 105H236"/>
+          <path class="fast" d="M34 105H236"/>
+          <g class="spot"><circle cx="34" cy="105" r="21"/><circle cx="236" cy="105" r="21"/></g>
+          <path class="icon" d="M26 98h16v11H26zM30 114h8M34 109v5"/>
+          <path class="icon" d="M227 96h18v7h-18zM227 107h18v7h-18zM231 99.5h.1M231 110.5h.1"/>
+        </svg>
+        <span class="pitch"><span data-t="sponsorPitch"></span> <span class="rest" data-t="sponsorRest"></span></span>
+        <span class="cta" data-t="sponsorCta"></span>
+      </a>
+    </aside>
     <aside class="ad small" data-ad="300 × 100"></aside>
   </div>
 </div>
@@ -118,6 +132,16 @@
   <a data-contact data-t="advertise" hidden></a>
   <a data-contact data-t="contact" hidden></a>
 </footer>
+<dialog id="welcome" aria-labelledby="welcome-title" closedby="none">
+  <svg width="52" height="52" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#C2410C"/><circle cx="18" cy="18" r="9.5" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M25 25L31.5 31.5" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/></svg>
+  <h2 id="welcome-title"><span lang="pt-BR">Escolha seu idioma</span> <small><span lang="en">Choose your language</span> · <span lang="th">เลือกภาษา</span> · <span lang="fil">Pumili ng wika</span></small></h2>
+  <div class="langs">
+    <button type="button" data-lang="pt" lang="pt-BR">Português</button>
+    <button type="button" data-lang="en" lang="en">English</button>
+    <button type="button" data-lang="th" lang="th">ไทย</button>
+    <button type="button" data-lang="fil" lang="fil">Filipino</button>
+  </div>
+</dialog>
 <dialog id="donate" aria-labelledby="donate-title">
   <h2 id="donate-title" data-t="donateTitle"></h2>
   <p data-t="donateText"></p>
@@ -135,12 +159,12 @@
   <p id="pick-none" class="sub" hidden></p>
   <div id="pick-list"></div>
 </dialog>
-<script src="textos.js?v=20261225"></script>
-<script src="classes.js?v=20261225"></script>
-<script src="base.js?v=20261225"></script>
-<script src="contas.js?v=20261225"></script>
-<script src="imagens.js?v=20261225"></script>
-<script src="app.js?v=20261225"></script>
-<script src="builder.js?v=20261225"></script>
+<script src="textos.js?v=20261227"></script>
+<script src="classes.js?v=20261227"></script>
+<script src="base.js?v=20261227"></script>
+<script src="contas.js?v=20261227"></script>
+<script src="imagens.js?v=20261227"></script>
+<script src="app.js?v=20261227"></script>
+<script src="builder.js?v=20261227"></script>
 </body>
 </html>
