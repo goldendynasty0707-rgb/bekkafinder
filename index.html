@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="estilo.css?v=20261228a">
+<link rel="stylesheet" href="estilo.css?v=20261228b">
 </head>
 <body>
 <header class="top">
@@ -149,6 +149,18 @@
     <button type="button" data-lang="fil" lang="fil">Filipino</button>
   </div>
 </dialog>
+<dialog id="news" aria-labelledby="news-title" closedby="none">
+  <span class="new" data-t="newsTag"></span>
+  <h2 id="news-title" data-t="newsTitle"></h2>
+  <img id="news-img" width="720" height="320" alt="">
+  <ol>
+    <li data-t="news1"></li>
+    <li data-t="news2"></li>
+    <li data-t="news3"></li>
+  </ol>
+  <p class="sub" data-t="newsNote"></p>
+  <div class="ends"><button id="news-ok" type="button" data-t="newsOk"></button></div>
+</dialog>
 <dialog id="donate" aria-labelledby="donate-title">
   <h2 id="donate-title" data-t="donateTitle"></h2>
   <p data-t="donateText"></p>
@@ -162,7 +174,7 @@
 </dialog>
 <dialog id="spot" aria-labelledby="spot-title">
   <div class="bhead"><h2 id="spot-title"></h2><button id="spot-close" class="x" type="button" data-a="close">×</button></div>
-  <div class="view"><img id="spot-img" width="360" height="240" alt=""><p id="spot-msg" class="sub" role="status"></p></div>
+  <div class="view"><img id="spot-img" width="720" height="480" alt=""><p id="spot-msg" class="sub" role="status"></p></div>
   <div class="ends"><span id="spot-at" class="coord"></span><span id="spot-copy"></span></div>
   <p id="spot-note" class="sub"></p>
 </dialog>
@@ -172,12 +184,12 @@
   <p id="pick-none" class="sub" hidden></p>
   <div id="pick-list"></div>
 </dialog>
-<script src="textos.js?v=20261228a"></script>
-<script src="classes.js?v=20261228a"></script>
-<script src="base.js?v=20261228a"></script>
-<script src="contas.js?v=20261228a"></script>
-<script src="imagens.js?v=20261228a"></script>
-<script src="app.js?v=20261228a"></script>
-<script src="builder.js?v=20261228a"></script>
+<script src="textos.js?v=20261228b"></script>
+<script src="classes.js?v=20261228b"></script>
+<script src="base.js?v=20261228b"></script>
+<script src="contas.js?v=20261228b"></script>
+<script src="imagens.js?v=20261228b"></script>
+<script src="app.js?v=20261228b"></script>
+<script src="builder.js?v=20261228b"></script>
 </body>
 </html>

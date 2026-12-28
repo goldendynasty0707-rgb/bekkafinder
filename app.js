@@ -239,7 +239,12 @@ function showSpot(s) {
   msg.textContent = L.loading;
   img.classList.remove('ready');
   img.alt = L.spotAlt(at);
-  img.onload = () => { msg.textContent = ''; img.classList.add('ready'); };
+  img.onload = () => {
+    msg.textContent = '';
+    img.classList.add('ready');
+    const v = img.parentNode;
+    v.scrollTo((v.scrollWidth - v.clientWidth) / 2, 0);
+  };
   img.onerror = () => { msg.textContent = L.spotFail; };
   const v = /^[0-9a-f]{40}$/.test(sha) ? sha : 'dados';
   img.src = (repo ? 'https://raw.githubusercontent.com/' + repo + '/' + v + '/' : '') + 'radar/' + s.k + '.jpg?t=' + (+s.pic || 0);
@@ -745,6 +750,19 @@ function setLang(to) {
   if (window.refreshBuild) refreshBuild();
 }
 $('lang').onchange = () => setLang($('lang').value);
+/** Nota de atualização: cada pessoa vê uma vez, logo depois do idioma. Nova nota = novo valor aqui. */
+const NEWS = '2026-12-28-local';
+let toldNews = load1('news') === NEWS;
+function news() {
+  if (toldNews || $('news').open) return;
+  $('news-img').src = 'novidade.webp?v=20261228b';
+  $('news').showModal();
+  $('news-ok').focus();
+}
+$('news').addEventListener('cancel', e => e.preventDefault());
+$('news').addEventListener('close', news); // só o botão marca como vista
+$('news-ok').onclick = () => { toldNews = true; save1('news', NEWS); $('news').close(); };
+
 /** Todo carregamento da página começa pela escolha do idioma; só um dos botões fecha a janela. */
 {
   const w = $('welcome');
@@ -756,7 +774,7 @@ $('lang').onchange = () => setLang($('lang').value);
   };
   w.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { chosen = true; setLang(b.dataset.lang); w.close(); }; });
   w.addEventListener('cancel', e => e.preventDefault());
-  w.addEventListener('close', () => { if (!chosen) ask(); });
+  w.addEventListener('close', () => { if (chosen) news(); else ask(); });
   addEventListener('pageshow', e => { if (e.persisted) ask(); });
   ask();
 }

@@ -171,6 +171,15 @@ dialog::backdrop { background: rgb(0 0 0 / .6); }
 #welcome img { margin: 0 auto 18px; }
 #welcome h2 { margin: 0 0 20px; font: 800 23px/1.25 "Bricolage Grotesque", Figtree, "Noto Sans Thai", system-ui, sans-serif; }
 #welcome small { display: block; margin-top: 6px; color: var(--dim); font: 500 14px/1.5 Figtree, "Noto Sans Thai", system-ui, sans-serif; }
+#news { width: min(560px, calc(100vw - 28px)); padding: 24px; }
+#news::backdrop { background: rgb(8 9 12 / .82); backdrop-filter: blur(7px); }
+#news .new { display: inline-block; padding: 3px 10px; border-radius: 4px; background: var(--clay); color: #fff; font-size: 12.5px; font-weight: 700; }
+#news h2 { margin: 10px 0 14px; font: 800 23px/1.25 "Bricolage Grotesque", Figtree, "Noto Sans Thai", system-ui, sans-serif; }
+#news img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+#news ol { margin: 16px 0 12px; padding-left: 22px; line-height: 1.5; }
+#news li + li { margin-top: 4px; }
+#news-ok { flex: 1; height: 46px; border-color: var(--clay); background: var(--clay); color: #fff; font-size: 16px; }
+@media (max-height: 640px) { #news img { height: 130px; object-fit: cover; } }
 .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .langs button { height: 54px; border: 1.5px solid var(--field); border-radius: 10px; background: var(--raised); font-size: 16.5px; font-weight: 700; }
 .langs button:hover, .langs button:focus-visible { border-color: var(--clay); background: var(--clay); color: #fff; }
@@ -190,7 +199,7 @@ dialog .warn { color: var(--old); font-size: 13px; }
 .acts:empty { display: none; }
 #spot { width: min(764px, calc(100vw - 28px), max(300px, (100dvh - 230px) * 1.5)); }
 #spot .view { position: relative; aspect-ratio: 3 / 2; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); overflow: hidden; }
-#spot-img { display: block; width: 100%; height: 100%; image-rendering: pixelated; visibility: hidden; }
+#spot-img { display: block; width: 100%; height: 100%; visibility: hidden; }
 #spot-img.ready { visibility: visible; }
 #spot-msg { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; }
 #spot-msg:empty { display: none; }
@@ -392,6 +401,9 @@ footer p { margin: 0; flex: 1 1 300px; }
   .star { width: 36px; height: 36px; margin: -7px 0 -7px -10px; padding: 9px; }
   #scroll { padding-right: 0; }
   .copy { height: 36px; }
+  /* No celular a foto fica quase no tamanho real e a pessoa arrasta para os lados. */
+  #spot .view { aspect-ratio: auto; height: min(400px, 52dvh); overflow: auto; }
+  #spot-img { width: 600px; height: 400px; max-width: none; }
   .at .acts { flex-direction: row; }
   .head { padding: 8px 10px 8px 14px; gap: 8px; }
   .go1 { flex-direction: column; align-items: flex-end; gap: 4px; font-size: 13px; }
