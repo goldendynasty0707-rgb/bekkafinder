@@ -695,6 +695,15 @@ $('wallet').textContent = WALLET;
 document.querySelectorAll('[data-donate]').forEach(b => { b.onclick = () => $('donate').showModal(); });
 $('donate-close').onclick = () => $('donate').close();
 $('donate').onclick = e => { if (e.target === $('donate')) $('donate').close(); }; // clique fora da caixa
+$('seller-open').onclick = () => $('seller').showModal();
+$('seller-close').onclick = () => $('seller').close();
+$('seller').onclick = e => { if (e.target === $('seller')) $('seller').close(); };
+$('seller-copy').onclick = async () => {
+  const b = $('seller-copy');
+  try { await navigator.clipboard.writeText($('seller-user').textContent); } catch (e) { getSelection().selectAllChildren($('seller-user')); return; }
+  b.textContent = T[lang].copied;
+  setTimeout(() => { b.textContent = T[lang].rmtCopy; }, 1800);
+};
 $('spot-close').onclick = () => $('spot').close();
 $('spot').onclick = e => { if (e.target === $('spot')) $('spot').close(); };
 $('donate-copy').onclick = async () => {
@@ -755,7 +764,7 @@ const NEWS = '2026-12-28-local';
 let toldNews = load1('news') === NEWS;
 function news() {
   if (toldNews || $('news').open) return;
-  $('news-img').src = 'novidade.webp?v=20261228b';
+  $('news-img').src = 'novidade.webp?v=20261228c';
   $('news').showModal();
   $('news-ok').focus();
 }

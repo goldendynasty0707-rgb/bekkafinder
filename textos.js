@@ -32,8 +32,9 @@ const T = {
     donate: 'Doar', donateFoot: 'Ajude com uma doação', donateTitle: 'Ajude o Bekka Finder', donateText: 'O Bekka Finder é gratuito. Se ele ajuda você, uma doação de qualquer valor ajuda a manter o site no ar.',
     wallet: 'Carteira Ronin', walletCopy: 'Copiar carteira', donateWarn: 'Envie somente pela rede Ronin e confira o endereço antes de confirmar. Transferências não podem ser desfeitas.', close: 'Fechar',
     npPitch: 'Menos ping e mais FPS', npRest: 'em mais de 4.000 jogos', sponsorTag: 'Anúncio · indicação', sponsorPitch: 'Jogue com menos lag', sponsorRest: 'e ping mais estável', sponsorCta: 'Conhecer',
+    rmtSays: 'Conhecido no ramo', rmtCta: 'Chamar no Discord', rmtWhat: 'Serviço de RMT para Ragnarok, POE2 e Albion', rmtUser: 'Usuário no Discord', rmtCopy: 'Copiar usuário', rmtOpen: 'Abrir o Discord', rmt1: 'Copie o usuário acima.', rmt2: 'No Discord, abra Amigos, depois Adicionar amigo, e cole.', rmt3: 'Confira se o usuário é exatamente tomzth antes de negociar.', rmtNote: 'Anúncio de terceiro. O Bekka Finder não participa da negociação nem dá garantia.',
     ad: 'Anúncio', adHere: 'Anuncie aqui', advertise: 'Anunciar', contact: 'Contato',
-    foot: 'Projeto de fã, sem ligação com a Maxion ou a Gravity. Preços de quando a loja foi vista; posição aproximada.'
+    foot: '© 2026 Bekka Finder. Todos os direitos reservados.'
   },
   en: {
     bTitle: 'Builder', bReset: 'Clear', bLevel: 'Level', bJob: 'Job level', bVip: 'VIP active', bLeft: n => 'Points left: ' + n, bOver: n => n + ' points more than the level gives',
@@ -65,8 +66,9 @@ const T = {
     donate: 'Donate', donateFoot: 'Help with a donation', donateTitle: 'Support Bekka Finder', donateText: 'Bekka Finder is free. If it helps you, a donation of any amount helps keep the site running.',
     wallet: 'Ronin wallet', walletCopy: 'Copy wallet', donateWarn: 'Send only on the Ronin network and check the address before confirming. Transfers cannot be undone.', close: 'Close',
     npPitch: 'Less ping and more FPS', npRest: 'in over 4,000 games', sponsorTag: 'Ad · referral link', sponsorPitch: 'Play with less lag', sponsorRest: 'and a steadier ping', sponsorCta: 'Learn more',
+    rmtSays: 'Well-known trader', rmtCta: 'Message on Discord', rmtWhat: 'RMT service for Ragnarok, POE2 and Albion', rmtUser: 'Discord username', rmtCopy: 'Copy username', rmtOpen: 'Open Discord', rmt1: 'Copy the username above.', rmt2: 'In Discord, open Friends, then Add Friend, and paste it.', rmt3: 'Check that the username is exactly tomzth before you trade.', rmtNote: 'Third-party ad. Bekka Finder takes no part in the trade and gives no guarantee.',
     ad: 'Ad', adHere: 'Advertise here', advertise: 'Advertise', contact: 'Contact',
-    foot: 'Fan project, not affiliated with Maxion or Gravity. Prices are from when the shop was seen; positions are approximate.'
+    foot: '© 2026 Bekka Finder. All rights reserved.'
   },
   th: {
     bTitle: 'Builder', bReset: 'ล้าง', bLevel: 'เลเวล', bJob: 'เลเวลอาชีพ', bVip: 'เปิด VIP', bLeft: n => 'แต้มเหลือ: ' + n, bOver: n => 'ใช้แต้มเกินเลเวล ' + n + ' แต้ม',
@@ -97,8 +99,9 @@ const T = {
     donate: 'บริจาค', donateFoot: 'ช่วยสนับสนุนด้วยการบริจาค', donateTitle: 'สนับสนุน Bekka Finder', donateText: 'Bekka Finder ใช้งานได้ฟรี หากเว็บนี้มีประโยชน์กับคุณ การบริจาคไม่ว่าจำนวนเท่าใดก็ช่วยให้เว็บเปิดให้บริการต่อไปได้',
     wallet: 'กระเป๋าเงิน Ronin', walletCopy: 'คัดลอกที่อยู่กระเป๋า', donateWarn: 'ส่งผ่านเครือข่าย Ronin เท่านั้น และตรวจสอบที่อยู่ก่อนยืนยัน การโอนไม่สามารถยกเลิกได้', close: 'ปิด',
     npPitch: 'ปิงต่ำลง FPS สูงขึ้น', npRest: 'ในเกมกว่า 4,000 เกม', sponsorTag: 'โฆษณา · ลิงก์แนะนำ', sponsorPitch: 'เล่นเกมแลคน้อยลง', sponsorRest: 'ปิงนิ่งขึ้น', sponsorCta: 'ดูเพิ่มเติม',
+    rmtSays: 'เป็นที่รู้จักในวงการ', rmtCta: 'ทักทาง Discord', rmtWhat: 'บริการ RMT สำหรับ Ragnarok, POE2 และ Albion', rmtUser: 'ชื่อผู้ใช้ Discord', rmtCopy: 'คัดลอกชื่อผู้ใช้', rmtOpen: 'เปิด Discord', rmt1: 'คัดลอกชื่อผู้ใช้ด้านบน', rmt2: 'ใน Discord เปิดหน้าเพื่อน กดเพิ่มเพื่อน แล้ววางชื่อ', rmt3: 'ก่อนซื้อขาย ตรวจให้แน่ใจว่าชื่อผู้ใช้คือ tomzth ตรงทุกตัว', rmtNote: 'โฆษณาของบุคคลภายนอก Bekka Finder ไม่มีส่วนร่วมในการซื้อขายและไม่รับประกัน',
     ad: 'โฆษณา', adHere: 'ลงโฆษณาที่นี่', advertise: 'ลงโฆษณา', contact: 'ติดต่อ',
-    foot: 'โปรเจกต์โดยแฟนเกม ไม่มีส่วนเกี่ยวข้องกับ Maxion หรือ Gravity ราคาเป็นข้อมูล ณ เวลาที่พบร้าน ตำแหน่งเป็นค่าโดยประมาณ'
+    foot: '© 2026 Bekka Finder. สงวนลิขสิทธิ์'
   },
   fil: {
     bTitle: 'Builder', bReset: 'I-clear', bLevel: 'Level', bJob: 'Job level', bVip: 'Aktibo ang VIP', bLeft: n => 'Natitirang puntos: ' + n, bOver: n => 'Sobra ng ' + n + ' puntos sa level',
@@ -129,8 +132,9 @@ const T = {
     donate: 'Mag-donate', donateFoot: 'Tumulong sa pamamagitan ng donasyon', donateTitle: 'Suportahan ang Bekka Finder', donateText: 'Libre ang Bekka Finder. Kung nakakatulong ito sa iyo, ang anumang halaga ng donasyon ay tumutulong para manatiling bukas ang site.',
     wallet: 'Ronin wallet', walletCopy: 'Kopyahin ang wallet', donateWarn: 'Ipadala lamang sa Ronin network at suriin ang address bago kumpirmahin. Hindi na mababawi ang mga transfer.', close: 'Isara',
     npPitch: 'Mas mababang ping, mas mataas na FPS', npRest: 'sa mahigit 4,000 laro', sponsorTag: 'Patalastas · referral link', sponsorPitch: 'Maglaro nang mas kaunti ang lag', sponsorRest: 'at mas matatag ang ping', sponsorCta: 'Alamin',
+    rmtSays: 'Kilala sa trading', rmtCta: 'I-message sa Discord', rmtWhat: 'RMT service para sa Ragnarok, POE2 at Albion', rmtUser: 'Discord username', rmtCopy: 'Kopyahin ang username', rmtOpen: 'Buksan ang Discord', rmt1: 'Kopyahin ang username sa itaas.', rmt2: 'Sa Discord, buksan ang Friends, pindutin ang Add Friend, at i-paste.', rmt3: 'Tiyaking tomzth mismo ang username bago makipag-trade.', rmtNote: 'Patalastas ng ibang tao. Hindi kasali ang Bekka Finder sa trade at walang ibinibigay na garantiya.',
     ad: 'Patalastas', adHere: 'Mag-advertise dito', advertise: 'Mag-advertise', contact: 'Makipag-ugnayan',
-    foot: 'Proyekto ng fan, walang kaugnayan sa Maxion o Gravity. Ang presyo ay mula nang makita ang tindahan; tinatayang posisyon lamang.'
+    foot: '© 2026 Bekka Finder. Nakalaan ang lahat ng karapatan.'
   }
 };
 
