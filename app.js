@@ -151,6 +151,86 @@ function reportButton(s, cls) {
   return b;
 }
 
+// ---------- alertas no Discord ----------
+
+/** O serviço diz se o bot está pronto e qual é o convite. Sem ele, os botões de alerta e do Discord ficam escondidos. */
+let mine = [], alertSays = null, alertBusy = false;
+try { mine = JSON.parse(load1('alerts') || '[]').filter(a => a && /^[0-9a-f]{16}$/.test(a.id) && /^[0-9a-f]{32}$/.test(a.chave) && typeof a.texto === 'string').slice(0, 100); } catch (e) { /* guardado com defeito: começa vazio */ }
+const keepMine = () => save1('alerts', JSON.stringify(mine));
+const alertApi = async (what, header) => {
+  const r = await fetch('/api/alerta/' + what, { cache: 'no-store', headers: header ? { 'x-alerta': header } : {} });
+  return { ok: r.ok, v: await r.json().catch(() => ({})) };
+};
+
+function showAlerts() {
+  const L = T[lang], say = alertSays;
+  $('al-ok').textContent = alertBusy ? L.alWait : L.alOk;
+  $('al-ok').disabled = alertBusy;
+  $('al-msg').textContent = !say ? '' : say.done ? L.alDone(say.done) : L.alErr[say.erro] || L.alErr.falha;
+  $('al-msg').className = 'sub' + (!say ? '' : say.done ? ' good' : ' warn');
+  $('al-mine').hidden = !mine.length;
+  $('al-list').replaceChildren(...mine.map(a => {
+    const li = el('li'), b = el('button', 'act', L.alDel);
+    b.type = 'button';
+    b.onclick = async () => {
+      b.disabled = true;
+      const r = await alertApi('apagar', a.id + '.' + a.chave).catch(() => ({ ok: false }));
+      if (r.ok) { mine = mine.filter(x => x !== a); keepMine(); alertSays = null; } else alertSays = { erro: 'falha' };
+      showAlerts();
+    };
+    li.append(el('span', '', (a.refino ? '+' + a.refino + ' ' : '') + a.texto + (a.maximo ? ' · ≤ ' + num(a.maximo) + ' z' : '')), b);
+    return li;
+  }));
+}
+
+async function createAlert() {
+  if (alertBusy) return;
+  const texto = $('al-text').value.trim(), usuario = $('al-user').value.trim().replace(/^@/, ''), price = $('al-max').value.trim(), maximo = price ? parsePrice(price) : 0, refino = +$('al-refine').value || 0;
+  const wrong = (id, erro) => { alertSays = { erro }; showAlerts(); $(id).focus(); };
+  if ((texto.match(/[\p{L}\p{N}]/gu) || []).length < 3) return wrong('al-text', 'texto');
+  if (!(maximo >= 0 && maximo <= 1e12)) return wrong('al-max', 'valor');
+  if (!Number.isInteger(refino) || refino < 0 || refino > 20) return wrong('al-refine', 'valor');
+  if (!/^[^\s@#:`]{2,32}$/.test(usuario)) return wrong('al-user', 'usuario');
+  alertBusy = true; alertSays = null; showAlerts();
+  try {
+    const { ok, v } = await alertApi('criar', encodeURIComponent(JSON.stringify({ texto, maximo: Math.round(maximo), refino, usuario, idioma: lang })));
+    if (ok && /^[0-9a-f]{16}$/.test(v.id) && /^[0-9a-f]{32}$/.test(v.chave)) {
+      mine.unshift({ id: v.id, chave: v.chave, texto, maximo: Math.round(maximo), refino });
+      keepMine();
+      save1('discord', usuario);
+      alertSays = { done: texto };
+    } else alertSays = { erro: v.erro || 'falha' };
+  } catch (e) { alertSays = { erro: 'falha' }; }
+  alertBusy = false;
+  showAlerts();
+}
+
+function openAlert() {
+  $('al-names').replaceChildren(...[...new Set(rows.map(r => r.i.name))].sort().map(n => { const o = el('option'); o.value = n; return o; }));
+  $('al-text').value = $('q').value.trim().slice(0, 60);
+  $('al-max').value = $('max').value;
+  $('al-refine').value = $('refine').value;
+  if (!$('al-user').value) $('al-user').value = load1('discord') || '';
+  alertSays = null;
+  showAlerts();
+  $('alert').showModal();
+  $('alert').scrollTop = 0;
+  $($('al-text').value ? 'al-user' : 'al-text').focus({ preventScroll: true });
+  // Alerta vencido, ou removido pelo botão do Discord, sai da lista daqui também.
+  if (mine.length) alertApi('lista', mine.map(a => a.id).join()).then(({ ok, v }) => {
+    if (!ok || !Array.isArray(v.ids)) return;
+    const asked1 = new Set(v.ids), old = mine.length;
+    mine = mine.filter(a => asked1.has(a.id));
+    if (mine.length !== old) { keepMine(); showAlerts(); }
+  }).catch(() => {});
+}
+
+alertApi('estado').then(({ ok, v }) => {
+  if (!ok || !v.pronto || !/^[\w-]{2,40}$/.test(v.convite || '')) return;
+  document.querySelectorAll('[data-discord]').forEach(a => { a.href = 'https://discord.gg/' + v.convite; a.hidden = false; });
+  $('alert-open').hidden = false;
+}).catch(() => {});
+
 function ingest(d) {
   raw1 = d;
   items = d.items || {};
@@ -244,6 +324,7 @@ function labels() {
   const L = T[lang];
   showVisits();
   showRate();
+  showAlerts();
   document.documentElement.lang = LANGS[lang];
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = L[e.dataset.t]; });
   document.querySelectorAll('[data-p]').forEach(e => { e.placeholder = L[e.dataset.p]; });
@@ -263,6 +344,7 @@ function labels() {
   if (first) $('age').value = '24';
   fill($('sort'), [...(view === 'deals' ? [['off', L.off]] : []), ...($('cls').value ? [['part', L.byPart]] : []), ['cheap', L.cheap], ['dear', L.dear], ['recent', L.recent], ['name', L.name], ['attr', L.best]]);
   $('min').disabled = !$('attr').value;
+  $('alert-open').setAttribute('aria-label', L.alNew);
   $('share').title = L.shareHint;
   $('share').setAttribute('aria-label', L.shareHint);
   $('favs').setAttribute('aria-label', L.favs + ' ' + num(favs.size));
@@ -800,6 +882,11 @@ $('seller-copy').onclick = async () => {
   b.textContent = T[lang].copied;
   setTimeout(() => { b.textContent = T[lang].rmtCopy; }, 1800);
 };
+$('alert-open').onclick = openAlert;
+$('alert-close').onclick = () => $('alert').close();
+$('alert').onclick = e => { if (e.target === $('alert')) $('alert').close(); };
+$('al-ok').onclick = createAlert;
+for (const id of ['al-text', 'al-max', 'al-refine', 'al-user']) $(id).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); createAlert(); } };
 $('spot-close').onclick = () => $('spot').close();
 $('spot').onclick = e => { if (e.target === $('spot')) $('spot').close(); };
 $('donate-copy').onclick = async () => {
@@ -860,7 +947,7 @@ const NEWS = '2026-12-28-local';
 let toldNews = load1('news') === NEWS;
 function news() {
   if (toldNews || $('news').open) return;
-  $('news-img').src = 'novidade.webp?v=20261228h';
+  $('news-img').src = 'novidade.webp?v=20261228i';
   $('news').showModal();
   $('news-ok').focus();
 }
