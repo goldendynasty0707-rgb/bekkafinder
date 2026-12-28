@@ -83,20 +83,18 @@ main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: colu
 @keyframes drift { 0%, 12% { transform: translateY(-4px); } 88%, 100% { transform: translateY(72px); } }
 /* Versão em pé, na coluna da direita: 300 × 600, ou 300 × 250 em tela baixa. */
 .tower { flex: 0 1 600px; min-height: 0; }
-.tower a { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 14px 18px 20px; overflow: hidden; text-align: center; background: radial-gradient(circle at 50% 46%, #571212, #160708 48%, #000 78%); }
+.tower a { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 14px 18px 20px; overflow: hidden; text-align: center; background: #000; }
 .tower .tag { order: 0; align-self: flex-end; }
-.tower img { flex: none; height: 52px; margin-top: clamp(14px, calc(18vh - 146px), 46px); }
-.net { flex: 0 1 auto; min-height: 0; width: 100%; margin: 22px 0 14px; stroke-linecap: round; stroke-linejoin: round; }
-.net .slow { stroke: #7b7f8a; stroke-opacity: .55; stroke-width: 2; stroke-dasharray: 3 9; animation: flow 3.6s linear infinite; }
-.net .base { stroke: #ff3b3b; stroke-opacity: .28; stroke-width: 8; }
-.net .fast { stroke: #ff5a4d; stroke-width: 3.5; stroke-dasharray: 26 22; animation: flow .7s linear infinite; }
-.net .spot { fill: #1a0d10; stroke: #ff5a4d; stroke-width: 2.5; }
-.net .icon { stroke: #fff; stroke-width: 2; }
+.tower .mark { flex: none; height: 46px; margin-top: 8px; }
+.tower a > :not(.cover) { position: relative; z-index: 1; }
+/* Arte do Ragnarok que o próprio ExitLag usa: move devagar, como a do NoPing, sem cortar os rostos, e some no preto nas bordas. */
+.cover { position: absolute; inset: 72px 0 142px; overflow: hidden; container-type: size; -webkit-mask-composite: source-in; mask-composite: intersect; -webkit-mask-image: linear-gradient(transparent, #000 14% 80%, transparent); mask-image: linear-gradient(transparent, #000 14% 80%, transparent); }
+.cover img { position: absolute; left: 50%; top: 0; width: auto; height: 108cqh; max-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 20% 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20% 80%, transparent); transform: translateX(-50%); animation: rise 11s ease-in-out infinite alternate; }
 .tower .pitch { margin-top: auto; font-size: 25px; font-weight: 700; line-height: 1.18; text-wrap: balance; }
 .tower .rest { display: block; margin-top: 6px; color: #d3cfca; font-size: 16.5px; font-weight: 500; }
 .tower .cta { align-self: stretch; height: 48px; margin-top: 24px; font-size: 16px; }
-@keyframes flow { to { stroke-dashoffset: -48; } }
-@media (prefers-reduced-motion: reduce) { .kv img, .net *, .deal button::before { animation: none !important; } }
+@keyframes rise { from { transform: translateX(-50%); } to { transform: translate(-50%, -7cqh) scale(1.09); } }
+@media (prefers-reduced-motion: reduce) { .kv img, .cover img, .deal button::before { animation: none !important; } }
 /* Phongsakc, embaixo do ExitLag: 300 × 250, em quadro de quadrinho para combinar com a foto. */
 .deal { height: 250px; }
 .deal button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; overflow: hidden; background: #0a4450; color: #fff; text-align: left; }
@@ -381,8 +379,11 @@ footer p { margin: 0; flex: 1 1 300px; }
   .top { min-height: 64px; background-position: 0 0, center 5px; }
   .tower { flex-basis: 250px; }
   .tower a { padding: 10px 16px 14px; }
-  .tower img { height: 36px; margin-top: 14px; }
-  .net { display: none; }
+  .tower .mark { height: 30px; margin-top: 8px; }
+  .tower .tag { align-self: flex-start; }
+  .tower a { align-items: flex-start; text-align: left; }
+  .tower .pitch { max-width: 58%; }
+  .cover { inset: 0 0 58px 46%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%), linear-gradient(#000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 38%), linear-gradient(#000 82%, transparent); }
   .tower .pitch { font-size: 20px; }
   .tower .rest { margin-top: 3px; font-size: 14.5px; }
   .tower .cta { height: 40px; margin-top: 14px; font-size: 14.5px; }
