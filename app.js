@@ -168,6 +168,7 @@ function showAlerts() {
   $('al-ok').disabled = alertBusy;
   $('al-msg').textContent = !say ? '' : say.done ? L.alDone(say.done) : L.alErr[say.erro] || L.alErr.falha;
   $('al-msg').className = 'sub' + (!say ? '' : say.done ? ' good' : ' warn');
+  showGoal();
   $('al-mine').hidden = !mine.length;
   $('al-list').replaceChildren(...mine.map(a => {
     const li = el('li'), b = el('button', 'act', L.alDel);
@@ -183,22 +184,131 @@ function showAlerts() {
   }));
 }
 
+// ---------- busca de item do alerta ----------
+
+let goal = null, catalog = null, catalogWait = null, catalogBad = false;
+const itemKey = n => fold(n).replace(/\s+/g, ' ').trim();
+/** Itens à venda agora, pelo nome: menor preço, quantas lojas e o que o item faz. Nome que não foi lido direito fica de fora. */
+let sale = null, saleOf = null;
+function onSale() {
+  if (saleOf === rows) return sale;
+  sale = new Map(); saleOf = rows;
+  for (const r of rows) {
+    if (!r.i.id) continue;
+    const k = itemKey(r.i.name);
+    let x = sale.get(k);
+    if (!x) sale.set(k, x = { key: k, id: r.i.id, name: r.i.name, type: r.type, text: r.info.e.slice(0, 3).join(' · ') + (r.info.e.length > 3 ? ' …' : ''), price: Infinity, shops: new Set() });
+    x.price = Math.min(x.price, r.i.price);
+    x.shops.add(r.s);
+  }
+  return sale;
+}
+/** A lista completa do jogo é grande: só é baixada quando alguém abre a busca. */
+function loadCatalog() {
+  return catalogWait = catalogWait || new Promise(done => {
+    const s = document.createElement('script');
+    s.src = 'catalogo.js?v=' + VERSION;
+    s.onload = () => {
+      const c = window.CATALOG;
+      if (c) {
+        catalog = new Map();
+        for (let n = 0, id = 0; n < c.items.length; n += 4) {
+          id += c.items[n];
+          const key = itemKey(c.items[n + 1]);
+          catalog.set(key, { key, id, name: c.items[n + 1], type: c.types[c.items[n + 2]], text: c.texts[c.items[n + 3]] });
+        }
+        window.CATALOG = null;
+      }
+      done();
+    };
+    s.onerror = () => { catalogWait = null; done(); };
+    s.addEventListener('load', () => s.remove());
+    s.addEventListener('error', () => s.remove());
+    document.head.append(s);
+  }).then(() => { catalogBad = !catalog; });
+}
+/** Parecidos com o que a pessoa digitou errado: compara os pares de letras vizinhas. */
+const bigrams = s => { const t = s.replace(/[^a-z0-9]/g, ''), o = new Set(); for (let i = 0; i < t.length - 1; i++) o.add(t.slice(i, i + 2)); return o; };
+function similar(q, all) {
+  const a = bigrams(q), out = [];
+  if (a.size < 2) return out;
+  for (const x of all) {
+    const b = x.bits = x.bits || bigrams(x.key);
+    let n = 0;
+    for (const p of a) if (b.has(p)) n++;
+    const score = 2 * n / (a.size + b.size) + (x.shops ? .08 : 0);
+    if (score >= .5) out.push([score, x]);
+  }
+  return out.sort((x, y) => y[0] - x[0] || x[1].name.length - y[1].name.length).slice(0, 8).map(x => x[1]);
+}
+function findItems() {
+  const L = T[lang], q = itemKey($('find-q').value), words = q.split(' ').filter(Boolean), sold = onSale();
+  const all = [...sold.values(), ...(catalog ? [...catalog.values()].filter(x => !sold.has(x.key)) : [])];
+  // Primeiro o nome igual, depois o que está à venda, depois o que começa com o que foi digitado.
+  const rank = x => (x.key === q ? 0 : 4) + (x.shops ? 0 : 2) + (x.key.startsWith(q) ? 0 : 1);
+  let list = !q ? [...sold.values()].sort((a, b) => b.shops.size - a.shops.size) : all.filter(x => words.every(w => x.key.includes(w))).sort((a, b) => rank(a) - rank(b) || a.name.length - b.name.length || a.name.localeCompare(b.name));
+  let say = '';
+  if (q && !list.length) {
+    list = similar(q, all);
+    say = list.length ? L.fiMaybe : !catalog && !catalogBad ? L.fiLoad : L.fiZero;
+  }
+  if (catalogBad) say = L.fiFail;
+  $('find-say').textContent = say;
+  $('find-say').hidden = !say;
+  $('find-list').replaceChildren(...list.slice(0, 60).map(x => {
+    const b = el('button', 'opt'), t = el('span', 'otext'), p = el('span', 'oprice');
+    b.type = 'button';
+    t.append(el('b', '', x.name));
+    const about = [game(x.type), x.text || catalog?.get(x.key)?.text].filter(Boolean).join(' · ');
+    if (about) t.append(el('span', 'sub', about));
+    if (x.shops) p.append(zeny(x.price), el('span', 'sub', L.bShops(num(x.shops.size)))); else p.append(el('span', 'sub', L.fiNone));
+    b.append(icon(x.id), t, p);
+    b.onclick = () => { goal = x; alertSays = null; $('find').close(); showAlerts(); $('al-user').value ? $('al-max').focus() : $('al-user').focus(); };
+    return b;
+  }));
+  $('find-list').scrollTop = 0;
+}
+function openFind() {
+  $('find-q').value = goal ? '' : $('q').value.trim().slice(0, 60);
+  findItems();
+  $('find').showModal();
+  $('find-q').focus();
+  if (!catalog) loadCatalog().then(() => { if ($('find').open) findItems(); });
+}
+/** O item escolhido, no lugar do campo de texto. */
+function showGoal() {
+  const L = T[lang], b = $('al-item'), t = el('span', 'otext');
+  if (!goal) {
+    const s = document.createElementNS(SVG, 'svg'), p = document.createElementNS(SVG, 'path');
+    for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2', class: 'lens', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+    p.setAttribute('d', 'M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM20.5 20.5L16 16');
+    s.append(p);
+    b.replaceChildren(s, el('span', 'empty', L.bEmpty));
+    return;
+  }
+  t.append(el('b', '', goal.name));
+  if (goal.text) t.append(el('span', 'sub', goal.text));
+  b.replaceChildren(icon(goal.id), t);
+  if (goal.shops) { const p = el('span', 'oprice'); p.append(zeny(goal.price), el('span', 'sub', L.bShops(num(goal.shops.size)))); b.append(p); }
+}
+
 async function createAlert() {
   if (alertBusy) return;
-  const texto = $('al-text').value.trim(), usuario = $('al-user').value.trim().replace(/^@/, ''), price = $('al-max').value.trim(), maximo = price ? parsePrice(price) : 0, refino = +$('al-refine').value || 0;
+  const texto = goal ? goal.name : '', usuario = $('al-user').value.trim().replace(/^@/, ''), price = $('al-max').value.trim(), maximo = price ? parsePrice(price) : 0, refino = +$('al-refine').value || 0;
   const wrong = (id, erro) => { alertSays = { erro }; showAlerts(); $(id).focus(); };
-  if ((texto.match(/[\p{L}\p{N}]/gu) || []).length < 3) return wrong('al-text', 'texto');
+  if (!texto) return wrong('al-item', 'texto');
   if (!(maximo >= 0 && maximo <= 1e12)) return wrong('al-max', 'valor');
   if (!Number.isInteger(refino) || refino < 0 || refino > 20) return wrong('al-refine', 'valor');
   if (!/^[^\s@#:`]{2,32}$/.test(usuario)) return wrong('al-user', 'usuario');
   alertBusy = true; alertSays = null; showAlerts();
   try {
-    const { ok, v } = await alertApi('criar', encodeURIComponent(JSON.stringify({ texto, maximo: Math.round(maximo), refino, usuario, idioma: lang })));
+    const { ok, v } = await alertApi('criar', encodeURIComponent(JSON.stringify({ texto, exato: true, maximo: Math.round(maximo), refino, usuario, idioma: lang })));
     if (ok && /^[0-9a-f]{16}$/.test(v.id) && /^[0-9a-f]{32}$/.test(v.chave)) {
       mine.unshift({ id: v.id, chave: v.chave, texto, maximo: Math.round(maximo), refino });
       keepMine();
       save1('discord', usuario);
       alertSays = { done: texto };
+      goal = null;
     } else alertSays = { erro: v.erro || 'falha' };
   } catch (e) { alertSays = { erro: 'falha' }; }
   alertBusy = false;
@@ -206,8 +316,9 @@ async function createAlert() {
 }
 
 function openAlert() {
-  $('al-names').replaceChildren(...[...new Set(rows.map(r => r.i.name))].sort().map(n => { const o = el('option'); o.value = n; return o; }));
-  $('al-text').value = $('q').value.trim().slice(0, 60);
+  // Se a busca do site já é o nome de um item à venda, ele vem escolhido.
+  const q = fold($('q').value).replace(/\s+/g, ' ').trim();
+  goal = q ? onSale().get(q) || null : null;
   $('al-max').value = $('max').value;
   $('al-refine').value = $('refine').value;
   if (!$('al-user').value) $('al-user').value = load1('discord') || '';
@@ -215,7 +326,7 @@ function openAlert() {
   showAlerts();
   $('alert').showModal();
   $('alert').scrollTop = 0;
-  $($('al-text').value ? 'al-user' : 'al-text').focus({ preventScroll: true });
+  $(goal ? 'al-user' : 'al-item').focus({ preventScroll: true });
   // Alerta vencido, ou removido pelo botão do Discord, sai da lista daqui também.
   if (mine.length) alertApi('lista', mine.map(a => a.id).join()).then(({ ok, v }) => {
     if (!ok || !Array.isArray(v.ids)) return;
@@ -884,9 +995,21 @@ $('seller-copy').onclick = async () => {
 };
 $('alert-open').onclick = openAlert;
 $('alert-close').onclick = () => $('alert').close();
+$('al-item').onclick = openFind;
+$('find-close').onclick = () => $('find').close();
+$('find').onclick = e => { if (e.target === $('find')) $('find').close(); };
+let findWait;
+$('find-q').oninput = () => { clearTimeout(findWait); findWait = setTimeout(findItems, 90); };
+$('find-q').onkeydown = e => { if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); clearTimeout(findWait); findItems(); $('find-list').firstElementChild?.focus(); } };
+$('find-list').onkeydown = e => {
+  const to = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key];
+  if (!to) return;
+  e.preventDefault();
+  (document.activeElement[to] || (e.key === 'ArrowUp' ? $('find-q') : document.activeElement)).focus();
+};
 $('alert').onclick = e => { if (e.target === $('alert')) $('alert').close(); };
 $('al-ok').onclick = createAlert;
-for (const id of ['al-text', 'al-max', 'al-refine', 'al-user']) $(id).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); createAlert(); } };
+for (const id of ['al-max', 'al-refine', 'al-user']) $(id).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); createAlert(); } };
 $('spot-close').onclick = () => $('spot').close();
 $('spot').onclick = e => { if (e.target === $('spot')) $('spot').close(); };
 $('donate-copy').onclick = async () => {
@@ -1013,7 +1136,7 @@ setInterval(() => { if (!document.hidden) loadReports(); }, 180000);
 setInterval(() => { if (loaded) { fresh(); document.querySelectorAll('.seen').forEach(x => x.dispatchEvent(new Event('tick'))); } }, 30000);
 
 /** Versão nova no ar: a página recarrega sozinha. Quem está preenchendo um alerta tem até 5 minutos para terminar. */
-const VERSION = '20261228k';
+const VERSION = '20261228l';
 let waited = 0;
 async function newVersion() {
   const r = await fetch('versao.json', { cache: 'no-store' });

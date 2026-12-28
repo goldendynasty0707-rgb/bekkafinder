@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="estilo.css?v=20261228k">
+<link rel="stylesheet" href="estilo.css?v=20261228l">
 </head>
 <body>
 <header class="top">
@@ -132,7 +132,7 @@
     </aside>
     <aside class="frame deal" data-a="ad">
       <button id="seller-open" type="button" aria-haspopup="dialog">
-        <span class="panel"><img src="phongsakc.webp?v=20261228k" alt="" width="190" height="194"></span>
+        <span class="panel"><img src="phongsakc.webp?v=20261228l" alt="" width="190" height="194"></span>
         <span class="tag" data-t="ad"></span>
         <strong class="big">RMT</strong>
         <span class="who">Phongsakc</span>
@@ -201,8 +201,7 @@
     <li data-t="alRole"></li>
   </ol>
   <div class="fields">
-    <label class="full"><span data-t="alItem"></span><input id="al-text" maxlength="60" autocomplete="off" spellcheck="false" list="al-names" placeholder="Hydra Card"></label>
-    <datalist id="al-names"></datalist>
+    <div class="full"><span id="al-label" data-t="alItem"></span><button id="al-item" type="button" aria-haspopup="dialog" aria-describedby="al-label"></button></div>
     <label><span data-t="max"></span><input id="al-max" autocomplete="off" placeholder="1.5m"></label>
     <label><span data-t="refine"></span><input id="al-refine" type="number" min="0" max="20" placeholder="0"></label>
     <label class="full"><span data-t="alUser"></span><input id="al-user" maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></label>
@@ -220,7 +219,7 @@
 </dialog>
 <dialog id="seller" aria-labelledby="seller-title">
   <div class="card">
-    <img src="phongsakc.webp?v=20261228k" alt="" width="92" height="92">
+    <img src="phongsakc.webp?v=20261228l" alt="" width="92" height="92">
     <div><span class="tag" data-t="ad"></span><h2 id="seller-title">Phongsakc</h2><span data-t="rmtWhat"></span></div>
     <button id="seller-close" class="x" type="button" data-a="close">×</button>
   </div>
@@ -237,19 +236,25 @@
   </div>
   <p class="sub" data-t="rmtNote"></p>
 </dialog>
-<dialog id="pick" aria-labelledby="pick-title">
+<dialog id="find" class="picker" aria-labelledby="find-title">
+  <div class="bhead"><h2 id="find-title" data-t="fiTitle"></h2><button id="find-close" class="x" type="button" data-a="close">×</button></div>
+  <input id="find-q" type="search" maxlength="60" autocomplete="off" spellcheck="false" data-p="fiHint" data-a="fiHint">
+  <p id="find-say" class="sub" role="status" hidden></p>
+  <div id="find-list"></div>
+</dialog>
+<dialog id="pick" class="picker" aria-labelledby="pick-title">
   <div class="bhead"><h2 id="pick-title"></h2><button id="pick-clear" type="button" data-t="bTakeOff"></button><button id="pick-close" class="x" type="button" data-a="close">×</button></div>
   <input id="pick-q" type="search" autocomplete="off" spellcheck="false" data-p="search" data-a="search">
   <p id="pick-none" class="sub" hidden></p>
   <div id="pick-list"></div>
 </dialog>
-<script src="textos.js?v=20261228k"></script>
-<script src="classes.js?v=20261228k"></script>
-<script src="base.js?v=20261228k"></script>
-<script src="contas.js?v=20261228k"></script>
-<script src="imagens.js?v=20261228k"></script>
-<script src="novidades.js?v=20261228k"></script>
-<script src="app.js?v=20261228k"></script>
-<script src="builder.js?v=20261228k"></script>
+<script src="textos.js?v=20261228l"></script>
+<script src="classes.js?v=20261228l"></script>
+<script src="base.js?v=20261228l"></script>
+<script src="contas.js?v=20261228l"></script>
+<script src="imagens.js?v=20261228l"></script>
+<script src="novidades.js?v=20261228l"></script>
+<script src="app.js?v=20261228l"></script>
+<script src="builder.js?v=20261228l"></script>
 </body>
 </html>

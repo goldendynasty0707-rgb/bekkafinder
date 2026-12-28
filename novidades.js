@@ -3,6 +3,11 @@
 // "guide: true" mostra o passo a passo do alerta (textos news1 a news4 em textos.js).
 const LOG = [
   { day: '2026-12-28', list: [
+    { kind: 'better',
+      pt: ['Busca de item no alerta', 'Escolha o item em uma lista com imagem, descrição e preço. Se errar o nome, o site mostra os parecidos.'],
+      en: ['Item search in alerts', 'Choose the item from a list with image, description and price. If you misspell it, the site shows similar names.'],
+      th: ['ค้นหาไอเทมในการแจ้งเตือน', 'เลือกไอเทมจากรายการที่มีรูป คำอธิบาย และราคา ถ้าพิมพ์ผิด เว็บจะแสดงชื่อที่ใกล้เคียง'],
+      fil: ['Paghahanap ng item sa alert', 'Piliin ang item sa listahang may larawan, paglalarawan at presyo. Kung mali ang baybay, ipapakita ng site ang mga kahawig.'] },
     { kind: 'new', guide: true,
       pt: ['Alertas de item no Discord', 'Diga qual item você procura e o bot marca você quando ele aparecer em uma loja.'],
       en: ['Item alerts on Discord', 'Tell us which item you want and the bot tags you when it shows up in a shop.'],
