@@ -1,0 +1,1 @@
+Fotos dos itens do jogo, um arquivo por numero de item. Usadas nos avisos do Discord do Bekka Finder.
