@@ -943,17 +943,39 @@ function setLang(to) {
 }
 $('lang').onchange = () => setLang($('lang').value);
 /** Nota de atualização: cada pessoa vê uma vez, logo depois do idioma. Nova nota = novo valor aqui. */
-const NEWS = '2026-12-28-local';
+const NEWS = '2026-12-28-alerta';
 let toldNews = load1('news') === NEWS;
 function news() {
   if (toldNews || $('news').open) return;
-  $('news-img').src = 'novidade.webp?v=20261228j';
+  $('news-try').hidden = $('alert-open').hidden;
   $('news').showModal();
   $('news-ok').focus();
 }
 $('news').addEventListener('cancel', e => e.preventDefault());
-$('news').addEventListener('close', news); // só o botão marca como vista
-$('news-ok').onclick = () => { toldNews = true; save1('news', NEWS); $('news').close(); };
+$('news').addEventListener('close', news); // só os botões marcam como vista
+const seenNews = () => { toldNews = true; save1('news', NEWS); $('news').close(); };
+$('news-ok').onclick = seenNews;
+$('news-try').onclick = () => { seenNews(); openAlert(); };
+$('news-all').onclick = () => { seenNews(); openLog(); };
+
+/** Página de atualizações (lista em novidades.js), montada no idioma da vez. */
+function showLog() {
+  const L = T[lang], day = d => new Date(d + 'T12:00:00').toLocaleDateString(LANGS[lang], { day: 'numeric', month: 'long', year: 'numeric' });
+  $('log-list').replaceChildren(...LOG.map(d => {
+    const part = el('section');
+    part.append(el('h3', '', day(d.day)), ...d.list.map(n => {
+      const a = el('article'), [title, text] = n[lang];
+      a.append(el('span', n.kind === 'new' ? 'kind fresh' : 'kind', n.kind === 'new' ? L.kNew : L.kBetter), el('h4', '', title), el('p', '', text));
+      if (n.guide) { const o = el('ol'); o.append(...[L.news1, L.news2, L.news3, L.news4].map(t => el('li', '', t))); a.append(o); }
+      if (n.img) { const i = el('img'); i.loading = 'lazy'; i.width = 720; i.height = 320; i.alt = ''; i.src = n.img; a.append(i); }
+      return a;
+    }));
+    return part;
+  }));
+}
+function openLog() { showLog(); $('log').showModal(); $('log-list').scrollTop = 0; }
+document.querySelectorAll('[data-log]').forEach(b => { b.onclick = openLog; });
+$('log-close').onclick = () => $('log').close();
 
 /** Todo carregamento da página começa pela escolha do idioma; só um dos botões fecha a janela. */
 {
@@ -989,3 +1011,22 @@ loadReports();
 setInterval(async () => { if (!document.hidden && await load()) redraw(); }, EVERY);
 setInterval(() => { if (!document.hidden) loadReports(); }, 180000);
 setInterval(() => { if (loaded) { fresh(); document.querySelectorAll('.seen').forEach(x => x.dispatchEvent(new Event('tick'))); } }, 30000);
+
+/** Versão nova no ar: a página recarrega sozinha. Quem está preenchendo um alerta tem até 5 minutos para terminar. */
+const VERSION = '20261228k';
+let waited = 0;
+async function newVersion() {
+  const r = await fetch('versao.json', { cache: 'no-store' });
+  if (!r.ok) return;
+  const { v } = await r.json();
+  if (!/^\d{8}[a-z]{1,2}$/.test(v || '') || v === VERSION) return;
+  if ($('alert').open && ++waited < 5) return;
+  // Uma tentativa a cada 10 minutos por versão, para a página nunca ficar recarregando sem parar.
+  try {
+    const last = JSON.parse(sessionStorage.getItem('reload') || 'null');
+    if (last && last.v === v && Date.now() - last.at < 600000) return;
+    sessionStorage.setItem('reload', JSON.stringify({ v, at: Date.now() }));
+  } catch (e) { return; }
+  location.reload();
+}
+if (repo) setInterval(() => newVersion().catch(() => {}), 60000);
