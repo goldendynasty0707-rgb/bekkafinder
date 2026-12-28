@@ -860,7 +860,7 @@ const NEWS = '2026-12-28-local';
 let toldNews = load1('news') === NEWS;
 function news() {
   if (toldNews || $('news').open) return;
-  $('news-img').src = 'novidade.webp?v=20261228f';
+  $('news-img').src = 'novidade.webp?v=20261228g';
   $('news').showModal();
   $('news-ok').focus();
 }
