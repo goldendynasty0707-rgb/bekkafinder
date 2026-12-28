@@ -185,6 +185,17 @@ dialog .warn { color: var(--old); font-size: 13px; }
 .price { font-weight: 700; white-space: nowrap; }
 .z { color: var(--zeny); font-weight: 700; }
 .copy { flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--field); border-radius: 6px; background: var(--raised); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.acts { flex: none; display: flex; gap: 6px; }
+.at .acts { flex-direction: column; }
+.acts:empty { display: none; }
+#spot { width: min(764px, calc(100vw - 28px), max(300px, (100dvh - 230px) * 1.5)); }
+#spot .view { position: relative; aspect-ratio: 3 / 2; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); overflow: hidden; }
+#spot-img { display: block; width: 100%; height: 100%; image-rendering: pixelated; visibility: hidden; }
+#spot-img.ready { visibility: visible; }
+#spot-msg { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; }
+#spot-msg:empty { display: none; }
+#spot .ends { align-items: center; justify-content: space-between; margin-top: 12px; }
+#spot-note { margin: 10px 0 0; }
 .copy:hover { border-color: var(--accent); color: var(--accent); }
 
 .more-info td { padding: 2px 16px 16px; }
@@ -381,6 +392,7 @@ footer p { margin: 0; flex: 1 1 300px; }
   .star { width: 36px; height: 36px; margin: -7px 0 -7px -10px; padding: 9px; }
   #scroll { padding-right: 0; }
   .copy { height: 36px; }
+  .at .acts { flex-direction: row; }
   .head { padding: 8px 10px 8px 14px; gap: 8px; }
   .go1 { flex-direction: column; align-items: flex-end; gap: 4px; font-size: 13px; }
   .who1 .trust .what { display: none; }

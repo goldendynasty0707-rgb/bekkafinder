@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://raw.githubusercontent.com/goldendynasty0707-rgb/bekkafinder/; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://bekkafinder.xyz/">
 <meta name="description" content="Busca de itens nas lojas de jogadores de Ragnarok Landverse Classic.">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="estilo.css?v=20261227c">
+<link rel="stylesheet" href="estilo.css?v=20261228a">
 </head>
 <body>
 <header class="top">
@@ -160,18 +160,24 @@
     <button id="donate-close" type="button" data-t="close"></button>
   </div>
 </dialog>
+<dialog id="spot" aria-labelledby="spot-title">
+  <div class="bhead"><h2 id="spot-title"></h2><button id="spot-close" class="x" type="button" data-a="close">×</button></div>
+  <div class="view"><img id="spot-img" width="360" height="240" alt=""><p id="spot-msg" class="sub" role="status"></p></div>
+  <div class="ends"><span id="spot-at" class="coord"></span><span id="spot-copy"></span></div>
+  <p id="spot-note" class="sub"></p>
+</dialog>
 <dialog id="pick" aria-labelledby="pick-title">
   <div class="bhead"><h2 id="pick-title"></h2><button id="pick-clear" type="button" data-t="bTakeOff"></button><button id="pick-close" class="x" type="button" data-a="close">×</button></div>
   <input id="pick-q" type="search" autocomplete="off" spellcheck="false" data-p="search" data-a="search">
   <p id="pick-none" class="sub" hidden></p>
   <div id="pick-list"></div>
 </dialog>
-<script src="textos.js?v=20261227c"></script>
-<script src="classes.js?v=20261227c"></script>
-<script src="base.js?v=20261227c"></script>
-<script src="contas.js?v=20261227c"></script>
-<script src="imagens.js?v=20261227c"></script>
-<script src="app.js?v=20261227c"></script>
-<script src="builder.js?v=20261227c"></script>
+<script src="textos.js?v=20261228a"></script>
+<script src="classes.js?v=20261228a"></script>
+<script src="base.js?v=20261228a"></script>
+<script src="contas.js?v=20261228a"></script>
+<script src="imagens.js?v=20261228a"></script>
+<script src="app.js?v=20261228a"></script>
+<script src="builder.js?v=20261228a"></script>
 </body>
 </html>

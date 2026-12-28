@@ -221,6 +221,31 @@ function copyButton(s) {
   return b;
 }
 
+/** Botão que mostra a foto do radar com a loja marcada. Nada, se a loja ainda não tem foto. */
+function spotButton(s) {
+  if (!s.pic || !/^[0-9a-f]{12}$/.test(s.k)) return '';
+  const b = el('button', 'copy spot', T[lang].spotBtn);
+  b.type = 'button';
+  b.onclick = e => { e.stopPropagation(); showSpot(s); };
+  return b;
+}
+/** A imagem só é baixada quando alguém pede: são centenas de lojas na lista. */
+function showSpot(s) {
+  const L = T[lang], img = $('spot-img'), msg = $('spot-msg'), at = s.x ? coord(s) : '';
+  $('spot-title').replaceChildren(shopName(s) || coord(s));
+  $('spot-at').textContent = at;
+  $('spot-copy').replaceChildren(s.x ? copyButton(s) : '');
+  $('spot-note').textContent = L.spotNote(ago(+s.pic));
+  msg.textContent = L.loading;
+  img.classList.remove('ready');
+  img.alt = L.spotAlt(at);
+  img.onload = () => { msg.textContent = ''; img.classList.add('ready'); };
+  img.onerror = () => { msg.textContent = L.spotFail; };
+  const v = /^[0-9a-f]{40}$/.test(sha) ? sha : 'dados';
+  img.src = (repo ? 'https://raw.githubusercontent.com/' + repo + '/' + v + '/' : '') + 'radar/' + s.k + '.jpg?t=' + (+s.pic || 0);
+  $('spot').showModal();
+}
+
 /** Lista de tudo que a loja vende, para quem chegou por um item só. */
 function wholeShop(r) {
   const box = el('div', 'whole'), u = el('ul');
@@ -297,7 +322,9 @@ function row(r, inShop, match) {
     if (name) { const n = el('div'); n.append(name); text.append(n); }
     text.append(el('span', 'coord', coord(r.s)), when);
     box.append(text);
-    if (r.s.x) box.append(copyButton(r.s));
+    const acts = el('div', 'acts');
+    acts.append(spotButton(r.s), r.s.x ? copyButton(r.s) : '');
+    box.append(acts);
     at.append(box);
     tr.append(at);
   }
@@ -494,7 +521,9 @@ function card(s, hits, filtered) {
   sub.append(el('span', '', T[lang].itemsN(num(s.rows.length))), seen(s));
   who.append(title, sub);
   if (name) go.append(el('span', 'coord', coord(s)));
-  if (s.x) go.append(copyButton(s));
+  const acts = el('div', 'acts');
+  acts.append(spotButton(s), s.x ? copyButton(s) : '');
+  go.append(acts);
   h.append(who, go);
   c.append(h, table(s.rows.map(r => row(r, true, filtered && hits.has(r))), true));
   if (s.missing) c.append(el('p', 'miss', T[lang].missing(num(s.missing))));
@@ -661,6 +690,8 @@ $('wallet').textContent = WALLET;
 document.querySelectorAll('[data-donate]').forEach(b => { b.onclick = () => $('donate').showModal(); });
 $('donate-close').onclick = () => $('donate').close();
 $('donate').onclick = e => { if (e.target === $('donate')) $('donate').close(); }; // clique fora da caixa
+$('spot-close').onclick = () => $('spot').close();
+$('spot').onclick = e => { if (e.target === $('spot')) $('spot').close(); };
 $('donate-copy').onclick = async () => {
   const b = $('donate-copy');
   try { await navigator.clipboard.writeText(WALLET); } catch (e) { getSelection().selectAllChildren($('wallet')); return; }
