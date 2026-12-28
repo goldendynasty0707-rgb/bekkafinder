@@ -230,6 +230,13 @@ dialog .warn { color: var(--old); font-size: 13px; }
 #spot-msg:empty { display: none; }
 #spot .ends { align-items: center; justify-content: space-between; margin-top: 12px; }
 #spot-note { margin: 10px 0 0; }
+.rep { font-size: 13px; }
+.rep.link { display: block; margin-top: 3px; color: var(--dim); font-size: 12.5px; text-align: left; }
+.rep.link:hover { color: var(--accent); }
+.rep:disabled { opacity: .65; cursor: default; }
+.rep.ask, .rep.ask:hover { border-color: #c42121; background: #c42121; color: #fff; }
+.rep.link.ask { padding: 1px 7px; border-radius: 4px; text-decoration: none; }
+.rep[hidden] { display: none; }
 .copy:hover { border-color: var(--accent); color: var(--accent); }
 
 .more-info td { padding: 2px 16px 16px; }
@@ -434,7 +441,11 @@ footer p { margin: 0; flex: 1 1 300px; }
   #spot .view { aspect-ratio: auto; height: min(400px, 52dvh); overflow: auto; }
   #spot-img { width: 600px; height: 400px; max-width: none; }
   .at .acts { flex-direction: row; }
-  .head { padding: 8px 10px 8px 14px; gap: 8px; }
+  .head { padding: 8px 10px 8px 14px; gap: 8px; flex-wrap: wrap; }
+  .go1 { display: contents; }
+  .who1 { flex: 1 1 0; min-width: 0; }
+  .go1 .acts { flex: 1 0 100%; }
+  .go1 .acts > * { flex: 1 1 auto; }
   .go1 { flex-direction: column; align-items: flex-end; gap: 4px; font-size: 13px; }
   .who1 .trust .what { display: none; }
   table:not(.nums), table:not(.nums) > tbody { display: block; }

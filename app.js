@@ -88,11 +88,73 @@ function parsePrice(s) {
   return isNaN(n) ? Infinity : n * mult;
 }
 
+// ---------- report de loja fechada ----------
+
+/** Horários dos últimos reports de cada loja. Só valem os feitos depois da última leitura: loja lida de novo volta para a lista. */
+const REPORTS = 3;
+let reports = null, raw1 = null, sent = {};
+try { sent = JSON.parse(load1('sent')) || {}; } catch (e) { /* guardado com defeito: começa vazio */ }
+const reported = s => reports && has(reports, s.k) ? reports[s.k].filter(t => t > s.seen).length : 0;
+const closedNow = () => reports && raw1 ? (raw1.shops || []).filter(s => reported(s) >= REPORTS).map(s => s.k).join() : '';
+
+/** Guarda a lista nova. Se alguma loja some ou volta, refaz a página; senão, só atualiza os botões. */
+function setReports(v) {
+  if (!v || typeof v !== 'object' || v.erro || !Object.values(v).every(a => Array.isArray(a) && a.every(Number.isFinite))) return false;
+  const was = closedNow();
+  reports = v;
+  if (raw1 && closedNow() !== was) { ingest(raw1); redraw(); }
+  else document.querySelectorAll('.rep').forEach(b => b.dispatchEvent(new Event('rep')));
+  return true;
+}
+const loadReports = () => fetch('/api/reports', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(setReports).catch(() => {});
+
+/** O primeiro clique pergunta, o segundo envia. Sem o serviço de reports, o botão fica escondido. */
+function reportButton(s, cls) {
+  if (!/^[0-9a-f]{12}$/.test(s.k)) return '';
+  const b = el('button', cls + ' rep');
+  let state = '', timer;
+  const show = () => {
+    const L = T[lang], n = reported(s), mine = has(sent, s.k) && sent[s.k] > s.seen;
+    b.hidden = !reports;
+    b.disabled = mine || state === 'repSending';
+    b.classList.toggle('ask', state === 'repSure');
+    b.textContent = state ? L[state] : (mine ? L.repDone : L.repBtn) + (n ? ' ' + n + '/' + REPORTS : '');
+    b.title = L.repHint;
+  };
+  const set = (to, ms) => {
+    clearTimeout(timer);
+    state = to;
+    show();
+    if (ms) timer = setTimeout(() => set(''), ms);
+  };
+  b.type = 'button';
+  b.onclick = async e => {
+    e.stopPropagation();
+    if (state !== 'repSure') { set('repSure', 4000); return; }
+    set('repSending');
+    try {
+      const r = await fetch('/api/report?loja=' + s.k, { cache: 'no-store' });
+      if (r.status === 429) { set('repLimit', 4000); return; }
+      const v = r.ok ? await r.json() : null;
+      if (!v || !has(v, s.k)) { set('repFail', 4000); return; }
+      sent[s.k] = v[s.k][0];
+      save1('sent', JSON.stringify(Object.fromEntries(Object.entries(sent).sort((a, b) => b[1] - a[1]).slice(0, 200))));
+      set('');
+      setReports(v);
+    } catch (x) { set('repFail', 4000); }
+  };
+  b.addEventListener('rep', show);
+  show();
+  return b;
+}
+
 function ingest(d) {
+  raw1 = d;
   items = d.items || {};
   updated = d.updated || 0;
   rows = [];
   for (const s of d.shops || []) {
+    if (reported(s) >= REPORTS) continue;
     s.rows = s.items.map(i => {
       const info = items[i.id] || { a: [], e: [] };
       const type = (info.a.find(a => a[0] === 'Type') || [])[1] || '';
@@ -341,7 +403,7 @@ function row(r, inShop, match) {
     const name = shopName(r.s);
     when.append(seen(r.s, true));
     if (name) { const n = el('div'); n.append(name); text.append(n); }
-    text.append(el('span', 'coord', coord(r.s)), when);
+    text.append(el('span', 'coord', coord(r.s)), when, reportButton(r.s, 'link'));
     box.append(text);
     const acts = el('div', 'acts');
     acts.append(spotButton(r.s), r.s.x ? copyButton(r.s) : '');
@@ -543,7 +605,7 @@ function card(s, hits, filtered) {
   who.append(title, sub);
   if (name) go.append(el('span', 'coord', coord(s)));
   const acts = el('div', 'acts');
-  acts.append(spotButton(s), s.x ? copyButton(s) : '');
+  acts.append(spotButton(s), s.x ? copyButton(s) : '', reportButton(s, 'copy'));
   go.append(acts);
   h.append(who, go);
   c.append(h, table(s.rows.map(r => row(r, true, filtered && hits.has(r))), true));
@@ -780,7 +842,7 @@ const NEWS = '2026-12-28-local';
 let toldNews = load1('news') === NEWS;
 function news() {
   if (toldNews || $('news').open) return;
-  $('news-img').src = 'novidade.webp?v=20261228d';
+  $('news-img').src = 'novidade.webp?v=20261228e';
   $('news').showModal();
   $('news-ok').focus();
 }
@@ -816,6 +878,9 @@ $('theme').onclick = () => {
 }
 labels();
 render();
-load().then(() => { asked = true; labels(); fromAddress(); labels(); render(); if (window.refreshBuild) refreshBuild(); });
-setInterval(async () => { if (!document.hidden && await load()) { labels(); render(); if (window.refreshBuild) refreshBuild(); } }, EVERY);
+function redraw() { labels(); render(); if (window.refreshBuild) refreshBuild(); }
+load().then(() => { asked = true; labels(); fromAddress(); redraw(); });
+loadReports();
+setInterval(async () => { if (!document.hidden && await load()) redraw(); }, EVERY);
+setInterval(() => { if (!document.hidden) loadReports(); }, 180000);
 setInterval(() => { if (loaded) { fresh(); document.querySelectorAll('.seen').forEach(x => x.dispatchEvent(new Event('tick'))); } }, 30000);
