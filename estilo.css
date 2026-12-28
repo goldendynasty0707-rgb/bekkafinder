@@ -191,8 +191,9 @@ button.open { display: block; width: 100%; padding: 0; border: 0; background: no
 .disc:hover { background: #6f7af7; }
 .disc svg { flex: none; }
 .disc.phone { display: none; }
-@media (max-width: 1000px) { .prefs .disc span { display: none; } }
-.bell { border-color: var(--zeny); }
+@media (max-width: 1360px) { .prefs .disc span, .prefs .give span { display: none; } }
+.act.bell { border-color: #ffd84a; background: #ffd84a; color: #1a1400; font-weight: 700; }
+.act.bell:hover:not(:disabled) { border-color: #ffe583; background: #ffe583; color: #1a1400; }
 #alert { width: min(480px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow-y: auto; padding: 0 22px 20px; }
 #alert .bhead { margin: 0 -22px 14px; padding-left: 22px; }
 #alert .bhead h2 { margin: 0; }
@@ -434,6 +435,8 @@ footer p { margin: 0; flex: 1 1 300px; }
   .prefs select { width: 92px; padding: 0 4px; }
   .give, #theme { width: 40px; padding: 0; justify-content: center; }
   .give span, .prefs .disc { display: none; }
+  .tools .bell { flex: none; width: 48px; padding: 0; }
+  .bell .word { display: none; }
   .disc.phone { display: inline-flex; flex: none; width: 48px; height: 40px; padding: 0; }
   #fresh .trust { flex-wrap: wrap; }
   #fresh .meter { width: 40px; }
