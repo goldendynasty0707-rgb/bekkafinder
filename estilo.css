@@ -41,6 +41,9 @@ a { color: var(--accent); }
 #fresh .meter { width: 90px; }
 .t0 { --t: #35b26b; } .t1 { --t: #94c13d; } .t2 { --t: #ecc22e; } .t3 { --t: #ef8a2c; } .t4 { --t: #e0483b; }
 .seen { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 10px; }
+.rate { flex: none; display: flex; align-items: baseline; justify-content: center; gap: 7px; margin: 0; padding: 7px 14px; border: 1.5px solid #dcb65c; border-radius: 8px; background: #2a2314; color: #e9d9ae; font-size: 14px; line-height: 1.3; white-space: nowrap; cursor: help; }
+.rate b { color: #ffd84a; font-size: 18px; }
+.rate[hidden] { display: none; }
 .prefs { display: flex; gap: 8px; flex: none; margin-left: auto; }
 #theme { width: 34px; padding: 0; display: grid; place-items: center; }
 .moon, :root[data-theme="light"] .sun { display: none; }
@@ -372,6 +375,7 @@ footer p { margin: 0; flex: 1 1 300px; }
   #filters { display: inline-flex; }
   .top { flex-wrap: wrap; }
   .search { order: 1; flex: 1 0 100%; max-width: none; }
+  .rate { order: 3; flex: 1 0 100%; padding-block: 4px; }
 }
 /* Tela baixa: troca o anúncio alto por um menor e aperta o topo, para a lista continuar com espaço. */
 @media (max-height: 880px) {
@@ -465,4 +469,5 @@ footer p { margin: 0; flex: 1 1 300px; }
 @media (max-height: 480px) {
   .wide, #fresh { display: none; }
   .search { order: 0; flex: 1 1 200px; height: 38px; }
+  .rate { order: 0; flex: none; }
 }

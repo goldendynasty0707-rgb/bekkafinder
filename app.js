@@ -5,6 +5,9 @@ const CONTACT = '';
 // Carteira que recebe as doações (rede Ronin).
 const WALLET = '0xBcC73e485da66536D75FD7BD37be120Ddb172973';
 
+// Cotação estimada de 1kk (1 milhão) de zeny, em dólar, e o dia em que foi definida. Para mudar, troque os dois.
+const ZENY = { usd: 30, day: '2026-12-28' };
+
 const SVG = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const PAGE = 100;
@@ -223,9 +226,24 @@ fetch('/api/acessos', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).t
   showVisits();
 }).catch(() => {});
 
+/** Cotação do zeny na moeda do idioma. O câmbio vem de bancos centrais; sem ele, mostra em dólar. */
+let money = null, askedMoney = false;
+function showRate() {
+  if (!askedMoney) return;
+  const L = T[lang], to = L.currency !== 'USD' && money ? L.currency : 'USD', date = d => new Date(d + 'T12:00:00Z').toLocaleDateString(L.locale, { timeZone: 'UTC' });
+  $('rate-z').textContent = L.rateOf;
+  $('rate-v').textContent = '≈ ' + (ZENY.usd * (to === 'USD' ? 1 : money[to])).toLocaleString(L.locale, { style: 'currency', currency: to, maximumFractionDigits: 0 });
+  $('rate').title = L.rateHint(date(ZENY.day)) + (to === 'USD' ? '' : ' ' + L.rateDay(date(money.dia)));
+  $('rate').hidden = false;
+}
+fetch('/api/cambio', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
+  if (v && /^\d{4}-\d\d-\d\d$/.test(v.dia) && ['BRL', 'THB', 'PHP'].every(k => Number.isFinite(v[k]) && v[k] > 0)) money = v;
+}).catch(() => {}).then(() => { askedMoney = true; showRate(); });
+
 function labels() {
   const L = T[lang];
   showVisits();
+  showRate();
   document.documentElement.lang = LANGS[lang];
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = L[e.dataset.t]; });
   document.querySelectorAll('[data-p]').forEach(e => { e.placeholder = L[e.dataset.p]; });
@@ -842,7 +860,7 @@ const NEWS = '2026-12-28-local';
 let toldNews = load1('news') === NEWS;
 function news() {
   if (toldNews || $('news').open) return;
-  $('news-img').src = 'novidade.webp?v=20261228e';
+  $('news-img').src = 'novidade.webp?v=20261228f';
   $('news').showModal();
   $('news-ok').focus();
 }
