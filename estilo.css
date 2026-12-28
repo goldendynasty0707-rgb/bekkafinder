@@ -281,6 +281,10 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .bhead button { height: 30px; padding: 0 10px; border: 1px solid var(--field); border-radius: 6px; background: var(--panel); font-size: 13px; font-weight: 600; }
 .bhead .x, .gear .x { flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--dim); font-size: 20px; line-height: 1; }
 .x:hover { color: var(--accent); }
+.visits { flex: none; display: flex; justify-content: space-between; gap: 4px 14px; margin: 0; padding: 7px 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px; white-space: nowrap; }
+.visits > :first-child { margin-right: auto; }
+.visits b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.visits[hidden] { display: none; }
 .tabs { padding: 6px; gap: 6px; }
 .tabs [data-tab] { flex: 1; height: 34px; border-color: transparent; background: none; color: var(--dim); font-size: 14px; }
 .tabs [data-tab]:hover { color: var(--ink); }

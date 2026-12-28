@@ -146,8 +146,24 @@ function ads() {
   document.querySelectorAll('[data-contact]').forEach(a => { a.hidden = !ok; if (ok) a.href = CONTACT; });
 }
 
+/** Acessos reais, contados na Cloudflare depois do captcha. Sem resposta, a linha fica escondida. */
+let visits = null;
+function showVisits() {
+  if (!visits) return;
+  $('visits-br').textContent = num(visits.br);
+  $('visits-asia').textContent = num(visits.asia);
+  $('visits').title = T[lang].visitsHint;
+  $('visits').hidden = false;
+}
+fetch('/api/acessos', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
+  if (!v || !Number.isInteger(v.br) || !Number.isInteger(v.asia)) return;
+  visits = v;
+  showVisits();
+}).catch(() => {});
+
 function labels() {
   const L = T[lang];
+  showVisits();
   document.documentElement.lang = LANGS[lang];
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = L[e.dataset.t]; });
   document.querySelectorAll('[data-p]').forEach(e => { e.placeholder = L[e.dataset.p]; });
@@ -764,7 +780,7 @@ const NEWS = '2026-12-28-local';
 let toldNews = load1('news') === NEWS;
 function news() {
   if (toldNews || $('news').open) return;
-  $('news-img').src = 'novidade.webp?v=20261228c';
+  $('news-img').src = 'novidade.webp?v=20261228d';
   $('news').showModal();
   $('news-ok').focus();
 }
